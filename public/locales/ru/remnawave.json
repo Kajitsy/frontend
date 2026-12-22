@@ -15,6 +15,7 @@
     "config-profiles": "Профили",
     "internal-squads": "Внутренние сквады",
     "external-squads": "Внешние сквады",
+    "traffic-limit-categories": "Лимиты трафика",
     "infra-billing": "Инфра-биллинг",
     "hwid-inspector": "Инспектор HWID",
     "tools": "Инструменты",
@@ -628,7 +629,13 @@
       "last-online": "Последний онлайн",
       "last-connected-node": "Последняя нода",
       "timestamps": "Даты",
-      "active-internal-squads": "Активные внутренние сквады"
+      "active-internal-squads": "Активные внутренние сквады",
+      "category-traffic-limits": "Лимиты по категориям",
+      "base-traffic": "Базовый трафик",
+      "effective-total": "Итого по лимитам",
+      "active": "Активен",
+      "limited": "Лимит исчерпан",
+      "unlimited": "Безлимит"
     }
   },
   "subscription-tabs": {
@@ -1525,7 +1532,27 @@
   "traffic-limits-card": {
     "traffic-and-limits": "Трафик и лимиты",
     "traffic-limit-description": "0 — без ограничений",
-    "traffic-limit": "Лимит трафика"
+    "traffic-limit": "Лимит трафика",
+    "base-limit-title": "Базовый лимит трафика",
+    "base-limit-description": "Применяется ко всем нодам без назначенной категории лимита трафика",
+    "category-limits-title": "Лимиты трафика по категориям",
+    "category-limits-description": "Отдельные квоты трафика для нод, привязанных к конкретным категориям",
+    "add-limit": "Добавить лимит категории",
+    "select-category-placeholder": "Выберите категорию",
+    "no-categories-hint": "Категории лимитов трафика ещё не созданы.",
+    "create-categories-link": "Настроить категории лимитов",
+    "combined-total": "Суммарный итог",
+    "unlimited": "Безлимит",
+    "limited": "Лимит исчерпан",
+    "active": "Активен",
+    "reset-limit-tooltip": "Сбросить расход трафика для этого лимита",
+    "reset-limit-confirm-title": "Сбросить лимит трафика?",
+    "reset-limit-confirm-description": "Вы уверены, что хотите сбросить израсходованный трафик для «{{name}}»? Это действие нельзя отменить.",
+    "reset-limit-success": "Расход трафика по лимиту сброшен",
+    "reset-limit-error": "Не удалось сбросить лимит трафика",
+    "remove-limit-tooltip": "Удалить лимит категории",
+    "base-limit-reset-label": "Сбросить базовый трафик",
+    "base-limit-name": "Базовый лимит"
   },
   "node-vitals": {
     "card": {
@@ -1534,7 +1561,10 @@
       "nothing-found": "Ничего не найдено...",
       "select-plugin": "Выберите плагин",
       "proxy-url": "Прокси URL",
-      "proxy-url-description": "Необязательно. Если задать, внутренние запросы панели к ноде пойдут через этот прокси."
+      "proxy-url-description": "Необязательно. Если задать, внутренние запросы панели к ноде пойдут через этот прокси.",
+      "traffic-limit-category": "Категория лимита трафика",
+      "traffic-limit-category-description": "Необязательно. Привяжите ноду к категории лимита трафика для учёта и ограничения по отдельной квоте.",
+      "traffic-limit-category-placeholder": "Базовый лимит пользователя (по умолчанию)"
     }
   },
   "node-plugin-card": {
@@ -1610,7 +1640,9 @@
     "widget": {
       "column-width": "Ширина колонок",
       "column-order": "Порядок колонок",
-      "column-toggle": "Показ колонок"
+      "column-toggle": "Показ колонок",
+      "traffic-limit": "Лимит трафика",
+      "base-limit": "Базовый лимит"
     }
   },
   "user-torrent-blocker-report-item": {
@@ -1905,5 +1937,41 @@
     "connections-title": "Сохранённые подключения",
     "connections-empty": "Сохранённых подключений пока нет",
     "connections-current": "Текущее"
+  },
+  "traffic-limit-categories": {
+    "title": "Лимиты трафика",
+    "subtitle": "Создавайте переиспользуемые категории лимитов трафика и назначайте их нодам и пользователям",
+    "create-category": "Создать категорию",
+    "edit-category": "Редактировать категорию",
+    "delete-category": "Удалить категорию",
+    "empty-title": "Категорий лимитов трафика пока нет",
+    "empty-description": "Создайте категорию лимита трафика, чтобы задавать отдельные квоты трафика для выбранных групп нод.",
+    "name-placeholder": "Например: Премиум-ноды, Игры, Стриминг",
+    "description-placeholder": "Необязательное описание: какие ноды или квоту покрывает эта категория",
+    "nodes-count": "Ноды: {{count}}",
+    "users-count": "Пользователи: {{count}}",
+    "nodes-tooltip": "Ноды с этой категорией",
+    "users-tooltip": "Пользователи с лимитом этой категории",
+    "auto-assign": "Автоназначение",
+    "auto-assign-label": "Автоматически назначать новым пользователям",
+    "auto-assign-description": "Автоматически назначает лимит этой категории новым пользователям (если лимиты категорий не указаны явно) и создаёт его при первом трафике.",
+    "auto-assign-badge": "Авто: {{limit}} · {{strategy}}",
+    "default-limit": "Лимит трафика по умолчанию",
+    "default-limit-description": "0 — без ограничений",
+    "default-reset-strategy": "Стратегия сброса по умолчанию",
+    "default-reset-strategy-description": "Как часто сбрасывается квота категории по умолчанию",
+    "apply-to-existing-users": "Применить к существующим пользователям, у которых ещё нет этого лимита",
+    "apply-to-existing-users-description": "Добавит лимит по умолчанию всем существующим пользователям, у которых его ещё нет. Пользователи, у которых уже есть лимит этой категории, затронуты не будут.",
+    "unlimited": "Безлимит",
+    "delete-confirm-title": "Удалить категорию лимита трафика?",
+    "delete-confirm-description": "Вы уверены, что хотите удалить категорию «{{name}}»? Привязанные ноды вернутся к базовому лимиту пользователя, а все записи пользователей для этой категории будут безвозвратно удалены.",
+    "notifications": {
+      "create-success": "Категория лимита трафика создана",
+      "create-error": "Не удалось создать категорию лимита трафика",
+      "update-success": "Категория лимита трафика обновлена",
+      "update-error": "Не удалось обновить категорию лимита трафика",
+      "delete-success": "Категория лимита трафика удалена",
+      "delete-error": "Не удалось удалить категорию лимита трафика"
+    }
   }
 }

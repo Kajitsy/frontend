@@ -23,6 +23,7 @@ export const ROUTES = {
             CONFIG_PROFILE_BY_UUID: '/dashboard/management/config-profiles/:uuid',
             INTERNAL_SQUADS: '/dashboard/management/internal-squads',
             EXTERNAL_SQUADS: '/dashboard/management/external-squads',
+            TRAFFIC_LIMIT_CATEGORIES: '/dashboard/management/traffic-limits',
             REMNAWAVE_SETTINGS: '/dashboard/management/settings',
             NODE_PLUGINS: {
                 ROOT: '/dashboard/management/plugins',

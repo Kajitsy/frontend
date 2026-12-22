@@ -15,6 +15,7 @@
     "config-profiles": "Config Profiles",
     "internal-squads": "Internal Squads",
     "external-squads": "External Squads",
+    "traffic-limit-categories": "Traffic Limits",
     "infra-billing": "Infra Billing",
     "hwid-inspector": "HWID Inspector",
     "tools": "Tools",
@@ -628,7 +629,13 @@
       "last-online": "Last online",
       "last-connected-node": "Last connected node",
       "timestamps": "Timestamps",
-      "active-internal-squads": "Active internal squads"
+      "active-internal-squads": "Active internal squads",
+      "category-traffic-limits": "Category Traffic Limits",
+      "base-traffic": "Base traffic",
+      "effective-total": "Effective total",
+      "active": "Active",
+      "limited": "Limited",
+      "unlimited": "Unlimited"
     }
   },
   "subscription-tabs": {
@@ -1525,7 +1532,27 @@
   "traffic-limits-card": {
     "traffic-and-limits": "Traffic & limits",
     "traffic-limit-description": "0 means unlimited",
-    "traffic-limit": "Traffic limit"
+    "traffic-limit": "Traffic limit",
+    "base-limit-title": "Base traffic limit",
+    "base-limit-description": "Applies to all nodes without an assigned traffic limit category",
+    "category-limits-title": "Category traffic limits",
+    "category-limits-description": "Separate traffic quotas for nodes assigned to specific categories",
+    "add-limit": "Add category limit",
+    "select-category-placeholder": "Select category",
+    "no-categories-hint": "No traffic limit categories configured yet.",
+    "create-categories-link": "Manage traffic limit categories",
+    "combined-total": "Combined total",
+    "unlimited": "Unlimited",
+    "limited": "Limited",
+    "active": "Active",
+    "reset-limit-tooltip": "Reset traffic usage for this limit",
+    "reset-limit-confirm-title": "Reset traffic limit?",
+    "reset-limit-confirm-description": "Are you sure you want to reset used traffic for \"{{name}}\"? This action cannot be undone.",
+    "reset-limit-success": "Traffic limit usage reset successfully",
+    "reset-limit-error": "Failed to reset traffic limit",
+    "remove-limit-tooltip": "Remove category limit",
+    "base-limit-reset-label": "Reset base traffic",
+    "base-limit-name": "Base limit"
   },
   "node-vitals": {
     "card": {
@@ -1534,7 +1561,10 @@
       "nothing-found": "Nothing found...",
       "select-plugin": "Select plugin",
       "proxy-url": "Proxy URL",
-      "proxy-url-description": "Optional. If provided, internal API connection from panel to node will be proxied through this proxy."
+      "proxy-url-description": "Optional. If provided, internal API connection from panel to node will be proxied through this proxy.",
+      "traffic-limit-category": "Traffic limit category",
+      "traffic-limit-category-description": "Optional. Assign this node to a traffic limit category to track and enforce a separate traffic quota.",
+      "traffic-limit-category-placeholder": "Base user limit (default)"
     }
   },
   "node-plugin-card": {
@@ -1610,7 +1640,9 @@
     "widget": {
       "column-width": "Column width",
       "column-order": "Column order",
-      "column-toggle": "Column toggle"
+      "column-toggle": "Column toggle",
+      "traffic-limit": "Traffic Limit",
+      "base-limit": "Base limit"
     }
   },
   "user-torrent-blocker-report-item": {
@@ -1905,5 +1937,41 @@
     "connections-title": "Saved connections",
     "connections-empty": "No saved connections yet",
     "connections-current": "Current"
+  },
+  "traffic-limit-categories": {
+    "title": "Traffic Limits",
+    "subtitle": "Create reusable traffic limit categories and assign them to nodes and users",
+    "create-category": "Create category",
+    "edit-category": "Edit category",
+    "delete-category": "Delete category",
+    "empty-title": "No traffic limit categories yet",
+    "empty-description": "Create a traffic limit category to define separate traffic quotas for specific groups of nodes.",
+    "name-placeholder": "e.g. Premium Nodes, Gaming, Streaming",
+    "description-placeholder": "Optional description of which nodes or quota this category covers",
+    "nodes-count": "Nodes: {{count}}",
+    "users-count": "Users: {{count}}",
+    "nodes-tooltip": "Nodes using this category",
+    "users-tooltip": "Users with this category limit",
+    "auto-assign": "Auto-assign",
+    "auto-assign-label": "Auto-assign to new users",
+    "auto-assign-description": "Automatically assign this category limit to newly created users (when no explicit category limits are specified) and provision it on first traffic.",
+    "auto-assign-badge": "Auto: {{limit}} · {{strategy}}",
+    "default-limit": "Default traffic limit",
+    "default-limit-description": "0 means unlimited",
+    "default-reset-strategy": "Default reset strategy",
+    "default-reset-strategy-description": "How often the default category quota resets",
+    "apply-to-existing-users": "Apply to existing users who don't have this limit yet",
+    "apply-to-existing-users-description": "Backfills this default limit for all existing users missing it. Users who already have this category limit will not be modified.",
+    "unlimited": "Unlimited",
+    "delete-confirm-title": "Delete traffic limit category?",
+    "delete-confirm-description": "Are you sure you want to delete \"{{name}}\"? Attached nodes will revert to the base user traffic limit, and all per-user records for this category will be permanently deleted.",
+    "notifications": {
+      "create-success": "Traffic limit category created successfully",
+      "create-error": "Failed to create traffic limit category",
+      "update-success": "Traffic limit category updated successfully",
+      "update-error": "Failed to update traffic limit category",
+      "delete-success": "Traffic limit category deleted successfully",
+      "delete-error": "Failed to delete traffic limit category"
+    }
   }
 }

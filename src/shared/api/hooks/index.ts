@@ -60,5 +60,8 @@ export * from './subscription-template/subscription-template.query.hooks'
 
 export * from './system/system.query.hooks'
 
+export * from './traffic-limit-categories/traffic-limit-categories.mutation.hooks'
+export * from './traffic-limit-categories/traffic-limit-categories.query.hooks'
+
 export * from './users/users.mutation.hooks'
 export * from './users/users.query.hooks'

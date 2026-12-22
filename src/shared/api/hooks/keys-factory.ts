@@ -21,6 +21,7 @@ import { subscriptionRequestHistoryQueryKeys } from './subscription-request-hist
 import { subscriptionSettingsQueryKeys } from './subscription-settings/subscription-settings.query.hooks'
 import { subscriptionTemplateQueryKeys } from './subscription-template/subscription-template.query.hooks'
 import { systemQueryKeys } from './system/system.query.hooks'
+import { trafficLimitCategoriesQueryKeys } from './traffic-limit-categories/traffic-limit-categories.query.hooks'
 import { usersQueryKeys } from './users/users.query.hooks'
 
 export const QueryKeys = mergeQueryKeys(
@@ -45,7 +46,8 @@ export const QueryKeys = mergeQueryKeys(
     bandwidthStatsQueryKeys,
     connectionsQueryKeys,
     nodePluginsQueryKeys,
-    nodeIntegrationsQueryKeys
+    nodeIntegrationsQueryKeys,
+    trafficLimitCategoriesQueryKeys
 )
 
 export type TQueryKeys = inferQueryKeyStore<typeof QueryKeys>

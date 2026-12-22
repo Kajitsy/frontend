@@ -15,12 +15,15 @@ import {
     DisableUserCommand,
     EnableUserCommand,
     ResetUserTrafficCommand,
+    ResetUserTrafficLimitCommand,
     ResolveUserCommand,
     RevokeUserSubscriptionCommand,
     UpdateUserCommand
 } from '@remnawave/backend-contract'
+import { t } from 'i18next'
 
 import { createMutationHook } from '../../tsq-helpers'
+import { usersQueryKeys } from './users.query.hooks'
 
 export const useCreateUser = createMutationHook({
     endpoint: CreateUserCommand.TSQ_url,
@@ -183,6 +186,35 @@ export const useResetUserTraffic = createMutationHook({
         onError: (error) => {
             notifications.show({
                 title: `Reset User Traffic`,
+                message:
+                    error instanceof Error ? error.message : `Request failed with unknown error.`,
+                color: 'red'
+            })
+        }
+    }
+})
+
+export const useResetUserTrafficLimit = createMutationHook({
+    endpoint: ResetUserTrafficLimitCommand.TSQ_url,
+    bodySchema: ResetUserTrafficLimitCommand.RequestBodySchema,
+    responseSchema: ResetUserTrafficLimitCommand.ResponseSchema,
+    routeParamsSchema: ResetUserTrafficLimitCommand.RequestParamSchema,
+    requestMethod: ResetUserTrafficLimitCommand.endpointDetails.REQUEST_METHOD,
+    rMutationParams: {
+        onSuccess: (data, { route }, _context, queryClient) => {
+            const userId = route?.userId ?? data.id
+            queryClient.setQueryData(usersQueryKeys.getUserById({ userId }).queryKey, data)
+            queryClient.invalidateQueries({ queryKey: usersQueryKeys.getAllUsers._def })
+
+            notifications.show({
+                title: t('common.message.success'),
+                message: t('traffic-limits-card.reset-limit-success'),
+                color: 'teal'
+            })
+        },
+        onError: (error) => {
+            notifications.show({
+                title: t('traffic-limits-card.reset-limit-error'),
                 message:
                     error instanceof Error ? error.message : `Request failed with unknown error.`,
                 color: 'red'

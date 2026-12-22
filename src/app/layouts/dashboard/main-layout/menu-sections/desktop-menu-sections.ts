@@ -11,6 +11,7 @@ import {
     TbDeviceAnalytics,
     TbFlame,
     TbFolder,
+    TbGauge,
     TbHexagon,
     TbPackage,
     TbRadar2,
@@ -67,6 +68,12 @@ export const useDesktopMenuSections = (): MenuItem[] => {
                         href: ROUTES.DASHBOARD.MANAGEMENT.EXTERNAL_SQUADS,
                         icon: TbWebhook,
                         id: 'external-squads'
+                    },
+                    {
+                        name: t('constants.traffic-limit-categories'),
+                        href: ROUTES.DASHBOARD.MANAGEMENT.TRAFFIC_LIMIT_CATEGORIES,
+                        icon: TbGauge,
+                        id: 'traffic-limit-categories'
                     }
                 ]
             },

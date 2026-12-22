@@ -40,6 +40,7 @@ import {
 import { PasskeysDrawer } from './remnawave-settings'
 import { SharedListEditorModal, SharedListsModal } from './shared-lists'
 import { SnippetsModal } from './snippets'
+import { TrafficLimitCategoryEditorModal } from './traffic-limit-categories'
 import {
     Base64EditorModal,
     CreateModal,
@@ -133,6 +134,8 @@ export const MODAL_REGISTRY = {
     sharedLists_sharedListEditorModal: SharedListEditorModal,
 
     snippets_snippetsModal: SnippetsModal,
+
+    trafficLimitCategories_editorModal: TrafficLimitCategoryEditorModal,
 
     rwSettings_passkeysDrawer: PasskeysDrawer
 } as const

@@ -26,6 +26,7 @@ import { SubscriptionSettingsConnector } from '@pages/dashboard/subscription-set
 import { TemplateBasePageConnector } from '@pages/dashboard/templates/ui/connectors/template-base-page.connector'
 import { TemplateEditorPageConnector } from '@pages/dashboard/templates/ui/connectors/template-editor-page.connector'
 import { TorrentBlockerReportsPageConnector } from '@pages/dashboard/torrent-blocker-reports/ui/connectors'
+import { TrafficLimitCategoriesPageConnector } from '@pages/dashboard/traffic-limit-categories/connectors'
 import { UsersPageConnector } from '@pages/dashboard/users/ui/connectors'
 import { NotFoundPageComponent } from '@pages/errors/4xx-error'
 import { ErrorPageComponent } from '@pages/errors/5xx-error'
@@ -102,6 +103,10 @@ const router = createBrowserRouter(
                         <Route
                             element={<ExternalSquadsPageConnector />}
                             path={ROUTES.DASHBOARD.MANAGEMENT.EXTERNAL_SQUADS}
+                        />
+                        <Route
+                            element={<TrafficLimitCategoriesPageConnector />}
+                            path={ROUTES.DASHBOARD.MANAGEMENT.TRAFFIC_LIMIT_CATEGORIES}
                         />
 
                         <Route
