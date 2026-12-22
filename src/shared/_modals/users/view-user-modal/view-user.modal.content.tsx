@@ -18,6 +18,7 @@ import {
     useGetExternalSquads,
     useGetInternalSquads,
     useGetNodes,
+    useGetTrafficLimitCategories,
     useGetUserById,
     useGetUserTags,
     usersQueryKeys,
@@ -71,6 +72,7 @@ export const ViewUserModalContent = (props: IProps) => {
     const { data: externalSquads } = useGetExternalSquads()
     const { data: nodes } = useGetNodes()
     const { data: tags } = useGetUserTags()
+    const { data: categoriesData } = useGetTrafficLimitCategories()
 
     const form = useForm<UpdateUserCommand.RequestBody>({
         name: 'edit-user-form',
@@ -125,20 +127,44 @@ export const ViewUserModalContent = (props: IProps) => {
             const activeInternalSquads = user.activeInternalSquads.map(
                 (internalSquad) => internalSquad.uuid
             )
+            const mappedTrafficLimits = (user.trafficLimits ?? []).map((limit) => ({
+                categoryUuid: limit.categoryUuid,
+                trafficLimitBytes: limit.trafficLimitBytes,
+                trafficLimitStrategy: limit.trafficLimitStrategy
+            }))
 
-            form.initialize({
-                id: user.id,
-                trafficLimitBytes: user.trafficLimitBytes,
-                trafficLimitStrategy: user.trafficLimitStrategy,
-                expireAt: user.expireAt,
-                activeInternalSquads,
-                description: user.description ?? '',
-                telegramId: user.telegramId ?? undefined,
-                email: user.email ?? undefined,
-                hwidDeviceLimit: user.hwidDeviceLimit ?? undefined,
-                tag: user.tag ?? undefined,
-                externalSquadUuid: user.externalSquadUuid ?? undefined
-            })
+            if (!form.initialized) {
+                form.initialize({
+                    id: user.id,
+                    trafficLimitBytes: user.trafficLimitBytes,
+                    trafficLimitStrategy: user.trafficLimitStrategy,
+                    expireAt: user.expireAt,
+                    activeInternalSquads,
+                    description: user.description ?? '',
+                    telegramId: user.telegramId ?? undefined,
+                    email: user.email ?? undefined,
+                    hwidDeviceLimit: user.hwidDeviceLimit ?? undefined,
+                    tag: user.tag ?? undefined,
+                    externalSquadUuid: user.externalSquadUuid ?? undefined,
+                    trafficLimits: mappedTrafficLimits
+                })
+            } else if (!form.isTouched('trafficLimits')) {
+                const currentLimits = form.getValues().trafficLimits ?? []
+                const hasChanged =
+                    currentLimits.length !== mappedTrafficLimits.length ||
+                    currentLimits.some(
+                        (item, index) =>
+                            item.categoryUuid !== mappedTrafficLimits[index]?.categoryUuid ||
+                            item.trafficLimitBytes !==
+                                mappedTrafficLimits[index]?.trafficLimitBytes ||
+                            item.trafficLimitStrategy !==
+                                mappedTrafficLimits[index]?.trafficLimitStrategy
+                    )
+
+                if (hasChanged) {
+                    form.setValues({ trafficLimits: mappedTrafficLimits })
+                }
+            }
         }
     }, [user, internalSquads])
 
@@ -169,7 +195,8 @@ export const ViewUserModalContent = (props: IProps) => {
                 tag: touchedFields.tag ? (values.tag === '' ? null : values.tag) : undefined,
                 externalSquadUuid: touchedFields.externalSquadUuid
                     ? values.externalSquadUuid
-                    : undefined
+                    : undefined,
+                trafficLimits: touchedFields.trafficLimits ? values.trafficLimits : undefined
             }
         })
     })
@@ -211,9 +238,13 @@ export const ViewUserModalContent = (props: IProps) => {
                         user={user}
                     />
                     <TrafficLimitsCard
+                        baseUsedBytes={user.userTraffic.usedTrafficBytes}
                         cardVariants={cardVariants}
+                        existingUserTrafficLimits={user.trafficLimits}
                         form={form}
                         motionWrapper={MotionWrapper}
+                        trafficLimitCategories={categoriesData?.trafficLimitCategories ?? []}
+                        userId={user.id}
                     />
                     <AccessSettingsCard
                         cardVariants={cardVariants}
@@ -272,9 +303,13 @@ export const ViewUserModalContent = (props: IProps) => {
                         variants={containerVariants}
                     >
                         <TrafficLimitsCard
+                            baseUsedBytes={user.userTraffic.usedTrafficBytes}
                             cardVariants={cardVariants}
+                            existingUserTrafficLimits={user.trafficLimits}
                             form={form}
                             motionWrapper={MotionWrapper}
+                            trafficLimitCategories={categoriesData?.trafficLimitCategories ?? []}
+                            userId={user.id}
                         />
                         <AccessSettingsCard
                             cardVariants={cardVariants}

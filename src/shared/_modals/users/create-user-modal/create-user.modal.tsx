@@ -4,6 +4,7 @@ import { useForm, schemaResolver } from '@mantine/form'
 import { CreateUserCommand, USERS_STATUS } from '@remnawave/backend-contract'
 import dayjs from 'dayjs'
 import { motion } from 'motion/react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PiFloppyDiskDuotone } from 'react-icons/pi'
 import { TbUser } from 'react-icons/tb'
@@ -15,6 +16,7 @@ import {
     useCreateUser,
     useGetExternalSquads,
     useGetInternalSquads,
+    useGetTrafficLimitCategories,
     useGetUserTags
 } from '@shared/api/hooks'
 import { useIsMobile } from '@shared/hooks'
@@ -73,7 +75,9 @@ export const CreateUserModal = NiceModal.create(() => {
     const { data: internalSquads, isLoading: isInternalSquadsLoading } = useGetInternalSquads()
     const { data: externalSquads } = useGetExternalSquads()
     const { data: tags, isLoading: isTagsLoading } = useGetUserTags()
+    const { data: categoriesData, isLoading: isCategoriesLoading } = useGetTrafficLimitCategories()
     const isMobile = useIsMobile()
+    const hasAutoPopulatedLimitsRef = useRef(false)
 
     const { mutate: createUser, isPending: isDataSubmitting } = useCreateUser({
         mutationFns: {
@@ -112,11 +116,39 @@ export const CreateUserModal = NiceModal.create(() => {
             email: undefined,
             hwidDeviceLimit: undefined,
             tag: undefined,
-            activeInternalSquads: []
+            activeInternalSquads: [],
+            trafficLimits: []
         }
     })
 
+    useEffect(() => {
+        if (
+            !hasAutoPopulatedLimitsRef.current &&
+            categoriesData &&
+            !form.isTouched('trafficLimits')
+        ) {
+            hasAutoPopulatedLimitsRef.current = true
+
+            const autoAssignLimits = categoriesData.trafficLimitCategories
+                .filter((category) => category.isAutoAssignEnabled)
+                .map((category) => ({
+                    categoryUuid: category.uuid,
+                    trafficLimitBytes: category.defaultTrafficLimitBytes,
+                    trafficLimitStrategy: category.defaultTrafficLimitStrategy
+                }))
+
+            if (autoAssignLimits.length > 0) {
+                form.setFieldValue('trafficLimits', autoAssignLimits, { forceUpdate: false })
+            }
+        }
+    }, [categoriesData])
+
     const handleSubmit = form.onSubmit(async (values) => {
+        const trafficLimits =
+            values.trafficLimits?.length || form.isTouched('trafficLimits')
+                ? values.trafficLimits
+                : undefined
+
         createUser(
             {
                 variables: {
@@ -134,7 +166,8 @@ export const CreateUserModal = NiceModal.create(() => {
                     hwidDeviceLimit: values.hwidDeviceLimit === '' ? null : values.hwidDeviceLimit,
                     tag: values.tag,
                     activeInternalSquads: values.activeInternalSquads,
-                    externalSquadUuid: values.externalSquadUuid
+                    externalSquadUuid: values.externalSquadUuid,
+                    trafficLimits
                 }
             },
             {
@@ -156,7 +189,7 @@ export const CreateUserModal = NiceModal.create(() => {
                 />
             }
         >
-            {(isInternalSquadsLoading || isTagsLoading) && (
+            {(isInternalSquadsLoading || isTagsLoading || isCategoriesLoading) && (
                 <motion.div
                     animate={{ opacity: 1 }}
                     initial={{ opacity: 0 }}
@@ -166,7 +199,7 @@ export const CreateUserModal = NiceModal.create(() => {
                 </motion.div>
             )}
 
-            {!isInternalSquadsLoading && !isTagsLoading && isMobile && (
+            {!isInternalSquadsLoading && !isTagsLoading && !isCategoriesLoading && isMobile && (
                 <MotionStack
                     animate="visible"
                     gap="md"
@@ -182,6 +215,7 @@ export const CreateUserModal = NiceModal.create(() => {
                         cardVariants={cardVariants}
                         form={form}
                         motionWrapper={MotionWrapper}
+                        trafficLimitCategories={categoriesData?.trafficLimitCategories ?? []}
                     />
                     <AccessSettingsCard
                         cardVariants={cardVariants}
@@ -204,7 +238,7 @@ export const CreateUserModal = NiceModal.create(() => {
                 </MotionStack>
             )}
 
-            {!isInternalSquadsLoading && !isTagsLoading && !isMobile && (
+            {!isInternalSquadsLoading && !isTagsLoading && !isCategoriesLoading && !isMobile && (
                 <Group align="flex-start" gap="md" wrap="wrap">
                     <MotionStack
                         animate="visible"
@@ -242,6 +276,7 @@ export const CreateUserModal = NiceModal.create(() => {
                             cardVariants={cardVariants}
                             form={form}
                             motionWrapper={MotionWrapper}
+                            trafficLimitCategories={categoriesData?.trafficLimitCategories ?? []}
                         />
                         <AccessSettingsCard
                             cardVariants={cardVariants}

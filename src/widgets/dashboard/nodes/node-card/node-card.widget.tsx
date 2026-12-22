@@ -17,7 +17,7 @@ import {
     PiMemoryDuotone,
     PiUsersDuotone
 } from 'react-icons/pi'
-import { TbAlertCircle, TbPackage, TbPlugConnected } from 'react-icons/tb'
+import { TbAlertCircle, TbGauge, TbPackage, TbPlugConnected } from 'react-icons/tb'
 
 import { Logo } from '@shared/ui/logo'
 import { XrayLogo } from '@shared/ui/logos'
@@ -445,6 +445,19 @@ export const NodeCardWidget = memo((props: IProps) => {
                             </Text>
                         </Flex>
                         <Flex align="center" gap="md" ml="auto">
+                            {node.trafficLimitCategory && (
+                                <Tooltip label={node.trafficLimitCategory.name}>
+                                    <Badge
+                                        color="cyan"
+                                        leftSection={<TbGauge size={12} />}
+                                        maw={150}
+                                        size="xs"
+                                        variant="light"
+                                    >
+                                        {node.trafficLimitCategory.name}
+                                    </Badge>
+                                </Tooltip>
+                            )}
                             {pluginsName && (
                                 <Flex align="center" gap={4} maw={150}>
                                     <TbPackage
@@ -570,7 +583,19 @@ export const NodeCardWidget = memo((props: IProps) => {
                                 </Badge>
                             )}
 
-                            {!node.provider && (
+                            {node.trafficLimitCategory && (
+                                <Badge
+                                    color="cyan"
+                                    leftSection={<TbGauge size={12} />}
+                                    maw={150}
+                                    size="xs"
+                                    variant="light"
+                                >
+                                    {node.trafficLimitCategory.name}
+                                </Badge>
+                            )}
+
+                            {!node.provider && !node.trafficLimitCategory && (
                                 <Badge
                                     color="gray"
                                     leftSection={

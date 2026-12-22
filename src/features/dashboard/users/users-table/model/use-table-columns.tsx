@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { prettifyBytesUtil } from '@shared/utils/bytes'
 import { formatInt } from '@shared/utils/misc'
 import { formatTimeUtil } from '@shared/utils/time-utils'
+import { getEffectiveUserTraffic } from '@shared/utils/traffic-limits'
 
 import { DataUsageColumnEntity } from '@entities/dashboard/users/ui'
 import { ConnectedNodeColumnEntity } from '@entities/dashboard/users/ui/table-columns/connected-node'
@@ -143,13 +144,11 @@ export const useUserTableColumns = (
                 accessorKey: 'usedTrafficPercentage',
                 header: t('use-table-columns.used-traffic'),
                 Cell: ({ cell }) => {
-                    const { usedTrafficBytes } = cell.row.original.userTraffic ?? {}
-                    const limit = cell.row.original.trafficLimitBytes ?? 0
-
-                    let percentage = 0
-                    if (limit > 0 && typeof usedTrafficBytes === 'number') {
-                        percentage = (usedTrafficBytes * 100) / limit
-                    }
+                    const effective = getEffectiveUserTraffic(cell.row.original)
+                    const percentage =
+                        effective.effectiveLimitBytes > 0
+                            ? (effective.effectiveUsedBytes * 100) / effective.effectiveLimitBytes
+                            : 0
 
                     return <Text fw={600}>{percentage.toFixed(2)}%</Text>
                 },
@@ -166,8 +165,10 @@ export const useUserTableColumns = (
                 accessorKey: 'trafficLimitBytes',
                 header: t('traffic-limits-card.traffic-limit'),
                 Cell: ({ cell }) => {
-                    const limitBytes = cell.row.original.trafficLimitBytes ?? 0
-                    return limitBytes === 0 ? '∞' : prettifyBytesUtil(limitBytes) || '0 B'
+                    const { effectiveLimitBytes } = getEffectiveUserTraffic(cell.row.original)
+                    return effectiveLimitBytes === 0
+                        ? '∞'
+                        : prettifyBytesUtil(effectiveLimitBytes) || '0 B'
                 },
                 mantineTableBodyCellProps: {
                     align: 'center'

@@ -9,10 +9,12 @@ import { queryClient } from '@shared/api'
 import {
     configProfilesQueryKeys,
     nodesQueryKeys,
+    trafficLimitCategoriesQueryKeys,
     useGetNode,
     useGetNodeIntegrations,
     useGetNodePlugins,
     useGetNodeSecretKey,
+    useGetTrafficLimitCategories,
     useUpdateNode
 } from '@shared/api/hooks'
 import { BaseNodeForm } from '@shared/ui/forms/nodes/base-node-form/base-node-form'
@@ -45,6 +47,7 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
     const { data: secretKey } = useGetNodeSecretKey()
     const { data: nodePlugins } = useGetNodePlugins()
     const { data: nodeIntegrations } = useGetNodeIntegrations()
+    const { data: categoriesData } = useGetTrafficLimitCategories()
 
     const { data: fetchedNode } = useGetNode({
         route: {
@@ -70,6 +73,9 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
                 })
                 queryClient.refetchQueries({
                     queryKey: configProfilesQueryKeys.getConfigProfiles.queryKey
+                })
+                queryClient.refetchQueries({
+                    queryKey: trafficLimitCategoriesQueryKeys.getTrafficLimitCategories.queryKey
                 })
 
                 form.resetDirty()
@@ -106,6 +112,7 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
 
                 providerUuid: fetchedNode.providerUuid ?? undefined,
                 activePluginUuid: fetchedNode.activePluginUuid ?? undefined,
+                trafficLimitCategoryUuid: fetchedNode.trafficLimitCategoryUuid ?? null,
                 note: fetchedNode.note ?? undefined
             })
         }
@@ -130,6 +137,9 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
                             changedValues.configProfile.activeConfigProfileUuid,
                         activeInbounds: changedValues.configProfile.activeInbounds ?? []
                     }
+                }),
+                ...(form.isDirty('trafficLimitCategoryUuid') && {
+                    trafficLimitCategoryUuid: values.trafficLimitCategoryUuid || null
                 })
             }
         })
@@ -159,6 +169,7 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
             nodePlugins={nodePlugins.nodePlugins}
             nodeSystemCard={<NodeSystemCardWidget node={fetchedNode} />}
             secretKey={secretKey}
+            trafficLimitCategories={categoriesData?.trafficLimitCategories ?? []}
         />
     )
 }

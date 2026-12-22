@@ -1,5 +1,6 @@
 import {
     ActionIcon,
+    Badge,
     Box,
     Code,
     Divider,
@@ -45,6 +46,7 @@ import { SectionCard } from '@shared/ui/section-card'
 import { prettifyBytesUtil } from '@shared/utils/bytes'
 import { resolveCountryCode } from '@shared/utils/misc/resolve-country-code'
 import { formatRelativeDateUtil, formatTimeUtil, getTimeAgoUtil } from '@shared/utils/time-utils'
+import { getEffectiveUserTraffic } from '@shared/utils/traffic-limits'
 
 interface IProps {
     cardVariants: Variants
@@ -81,8 +83,9 @@ export const UserIdentificationCard = memo((props: IProps) => {
 
     const statusIconColor = statusIconColorMap[user.status] ?? 'gray'
 
-    const usedBytes = user.userTraffic.usedTrafficBytes
-    const limitBytes = user.trafficLimitBytes
+    const effectiveTraffic = getEffectiveUserTraffic(user)
+    const usedBytes = effectiveTraffic.effectiveUsedBytes
+    const limitBytes = effectiveTraffic.effectiveLimitBytes
     const lifetimeBytes = user.userTraffic.lifetimeUsedTrafficBytes
     const isUnlimited = limitBytes === 0
     const percentage = isUnlimited ? 0 : Math.floor((usedBytes * 100) / limitBytes)
@@ -371,8 +374,31 @@ export const UserIdentificationCard = memo((props: IProps) => {
                         color={getProgressColor()}
                         radius="sm"
                         size="sm"
-                        value={isUnlimited ? 100 : percentage}
+                        value={isUnlimited ? 100 : Math.min(100, percentage)}
                     />
+
+                    {user.trafficLimits.length > 0 && (
+                        <Group gap={6} mt={8} wrap="wrap">
+                            {user.trafficLimits.map((limit) => {
+                                const limitUsed = prettifyBytesUtil(limit.usedTrafficBytes) || '0 B'
+                                const limitMax =
+                                    limit.trafficLimitBytes === 0
+                                        ? '∞'
+                                        : prettifyBytesUtil(limit.trafficLimitBytes) || '0 B'
+
+                                return (
+                                    <Badge
+                                        color={limit.isLimited ? 'red' : 'blue'}
+                                        key={limit.uuid}
+                                        size="xs"
+                                        variant="light"
+                                    >
+                                        {limit.categoryName}: {limitUsed} / {limitMax}
+                                    </Badge>
+                                )
+                            })}
+                        </Group>
+                    )}
                 </SectionCard.Section>
                 <SectionCard.Section>
                     <SimpleGrid

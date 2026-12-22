@@ -15,6 +15,7 @@ import {
     GetNodeIntegrationsCommand,
     GetNodePluginsCommand,
     GetNodeSecretKeyCommand,
+    GetTrafficLimitCategoriesCommand,
     UpdateNodeCommand
 } from '@remnawave/backend-contract'
 import { ForwardRefComponent, HTMLMotionProps, Variants } from 'motion/react'
@@ -22,6 +23,7 @@ import { useTranslation } from 'react-i18next'
 import { HiOutlineServer } from 'react-icons/hi'
 import {
     TbCertificate,
+    TbGauge,
     TbMapPin,
     TbNetwork,
     TbPackage,
@@ -48,6 +50,7 @@ interface IProps<T extends CreateNodeCommand.RequestBody | UpdateNodeCommand.Req
     nodePlugins: GetNodePluginsCommand.Response['response']['nodePlugins']
     nodeUuid: string
     secretKey: GetNodeSecretKeyCommand.Response['response'] | undefined
+    trafficLimitCategories: GetTrafficLimitCategoriesCommand.Response['response']['trafficLimitCategories']
 }
 
 export const NodeVitalsCard = <
@@ -63,6 +66,7 @@ export const NodeVitalsCard = <
         nodeIntegrations,
         nodePlugins,
         secretKey,
+        trafficLimitCategories,
         nodeUuid
     } = props
 
@@ -167,6 +171,26 @@ export const NodeVitalsCard = <
                             leftSection={<TbPackage size={16} />}
                             nothingFoundMessage={t('node-vitals.card.nothing-found')}
                             placeholder={t('node-vitals.card.select-plugin')}
+                            searchable
+                            styles={{
+                                label: { fontWeight: 500 }
+                            }}
+                        />
+
+                        <Select
+                            key={form.key('trafficLimitCategoryUuid')}
+                            label={t('node-vitals.card.traffic-limit-category')}
+                            {...form.getInputProps('trafficLimitCategoryUuid')}
+                            allowDeselect
+                            clearable
+                            data={trafficLimitCategories.map((category) => ({
+                                label: category.name,
+                                value: category.uuid
+                            }))}
+                            description={t('node-vitals.card.traffic-limit-category-description')}
+                            leftSection={<TbGauge size={16} />}
+                            nothingFoundMessage={t('node-vitals.card.nothing-found')}
+                            placeholder={t('node-vitals.card.traffic-limit-category-placeholder')}
                             searchable
                             styles={{
                                 label: { fontWeight: 500 }

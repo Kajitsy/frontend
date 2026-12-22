@@ -29,7 +29,7 @@ import {
     PiUsersDuotone,
     PiWarningCircle
 } from 'react-icons/pi'
-import { TbJson, TbPower, TbWifi, TbWifiOff } from 'react-icons/tb'
+import { TbGauge, TbJson, TbPower, TbWifi, TbWifiOff } from 'react-icons/tb'
 
 import { queryClient } from '@shared/api'
 import { QueryKeys, useDisableNode, useEnableNode, useGetNodeMetadata } from '@shared/api/hooks'
@@ -325,6 +325,16 @@ export const NodeDetailsCardWidget = memo((props: IProps) => {
                             <Text c="gray.3" ff="monospace" fw={600} size="sm">
                                 {trafficData.prettyUsedData}
                             </Text>
+                            {node.trafficLimitCategory && (
+                                <Badge
+                                    color="cyan"
+                                    leftSection={<TbGauge size={12} />}
+                                    size="xs"
+                                    variant="light"
+                                >
+                                    {node.trafficLimitCategory.name}
+                                </Badge>
+                            )}
                         </Group>
                         <Text c="dimmed" size="xs">
                             {trafficData.maxData}

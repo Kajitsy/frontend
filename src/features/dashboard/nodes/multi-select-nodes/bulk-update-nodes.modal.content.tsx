@@ -23,14 +23,23 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HiQuestionMarkCircle } from 'react-icons/hi'
 import { PiTagDuotone } from 'react-icons/pi'
-import { TbCheck, TbMapPin, TbMinus, TbPackage, TbPlus, TbPlugConnected } from 'react-icons/tb'
+import {
+    TbCheck,
+    TbGauge,
+    TbMapPin,
+    TbMinus,
+    TbPackage,
+    TbPlus,
+    TbPlugConnected
+} from 'react-icons/tb'
 
 import {
     QueryKeys,
     useBulkNodesUpdate,
     useGetNodeIntegrations,
     useGetNodePlugins,
-    useGetNodesTags
+    useGetNodesTags,
+    useGetTrafficLimitCategories
 } from '@shared/api/hooks'
 import { queryClient } from '@shared/api/query-client'
 import { COUNTRIES } from '@shared/ui/forms/nodes/base-node-form/constants'
@@ -60,6 +69,8 @@ export const BulkUpdateNodesModalContent = (props: IProps) => {
     const { data: tags, isLoading: isTagsLoading } = useGetNodesTags()
     const { data: nodeIntegrations, isLoading: isNodeIntegrationsLoading } =
         useGetNodeIntegrations()
+    const { data: trafficLimitCategories, isLoading: isTrafficLimitCategoriesLoading } =
+        useGetTrafficLimitCategories()
 
     const consumptionMultiplierRef = useRef<NumberInputHandlers>(null)
     const nodeConsumptionMultiplierRef = useRef<NumberInputHandlers>(null)
@@ -78,6 +89,7 @@ export const BulkUpdateNodesModalContent = (props: IProps) => {
                 consumptionMultiplier: undefined,
                 nodeConsumptionMultiplier: undefined,
                 providerUuid: undefined,
+                trafficLimitCategoryUuid: undefined,
                 activePluginUuid: undefined,
                 integrationUuids: undefined,
                 note: undefined
@@ -97,11 +109,20 @@ export const BulkUpdateNodesModalContent = (props: IProps) => {
         })
 
         queryClient.refetchQueries({ queryKey: QueryKeys.nodes.getAllNodes.queryKey })
+        queryClient.refetchQueries({
+            queryKey: QueryKeys.trafficLimitCategories.getTrafficLimitCategories.queryKey
+        })
         modals.closeAll()
         setSelectedRecords([])
     }
 
-    if (isNodePluginsLoading || isTagsLoading || isNodeIntegrationsLoading || !nodePlugins) {
+    if (
+        isNodePluginsLoading ||
+        isTagsLoading ||
+        isNodeIntegrationsLoading ||
+        isTrafficLimitCategoriesLoading ||
+        !nodePlugins
+    ) {
         return (
             <motion.div
                 animate={{ opacity: 1 }}
@@ -147,6 +168,28 @@ export const BulkUpdateNodesModalContent = (props: IProps) => {
                             leftSection={<TbPackage size={16} />}
                             nothingFoundMessage={t('node-vitals.card.nothing-found')}
                             placeholder={t('node-vitals.card.select-plugin')}
+                            searchable
+                            styles={{
+                                label: { fontWeight: 500 }
+                            }}
+                        />
+
+                        <Select
+                            key={form.key('fields.trafficLimitCategoryUuid')}
+                            label={t('node-vitals.card.traffic-limit-category')}
+                            {...form.getInputProps('fields.trafficLimitCategoryUuid')}
+                            allowDeselect
+                            clearable
+                            data={(trafficLimitCategories?.trafficLimitCategories ?? []).map(
+                                (category) => ({
+                                    label: category.name,
+                                    value: category.uuid
+                                })
+                            )}
+                            description={t('node-vitals.card.traffic-limit-category-description')}
+                            leftSection={<TbGauge size={16} />}
+                            nothingFoundMessage={t('node-vitals.card.nothing-found')}
+                            placeholder={t('node-vitals.card.traffic-limit-category-placeholder')}
                             searchable
                             styles={{
                                 label: { fontWeight: 500 }

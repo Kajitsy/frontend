@@ -49,6 +49,9 @@ export const CreateNodeModal = NiceModal.create(() => {
                 queryClient.refetchQueries({
                     queryKey: configProfilesQueryKeys.getConfigProfiles.queryKey
                 })
+                queryClient.refetchQueries({
+                    queryKey: QueryKeys.trafficLimitCategories.getTrafficLimitCategories.queryKey
+                })
 
                 setCreatedNodeUuid(data.uuid)
                 setActiveStep(2) // Move to status step
@@ -62,7 +65,8 @@ export const CreateNodeModal = NiceModal.create(() => {
             variables: {
                 ...values,
                 name: values.name.trim(),
-                address: values.address.trim()
+                address: values.address.trim(),
+                trafficLimitCategoryUuid: values.trafficLimitCategoryUuid || null
             }
         })
     }
@@ -76,7 +80,8 @@ export const CreateNodeModal = NiceModal.create(() => {
         }
 
         form.setValues({
-            port: 2222
+            port: 2222,
+            trafficLimitCategoryUuid: form.getValues().trafficLimitCategoryUuid ?? null
         })
     }, [form])
 

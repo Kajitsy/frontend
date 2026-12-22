@@ -16,7 +16,7 @@ import {
     PiUsersDuotone,
     PiWarningCircle
 } from 'react-icons/pi'
-import { TbEdit, TbSearch, TbX } from 'react-icons/tb'
+import { TbEdit, TbGauge, TbSearch, TbX } from 'react-icons/tb'
 
 import { NodeIpsCompactView } from '@shared/ui/node-ips'
 import {
@@ -38,6 +38,7 @@ export interface NodesTableFilters {
     availablePlugins: { label: string; value: string }[]
     availableProviders: string[]
     availableTags: string[]
+    availableTrafficLimitCategories: { label: string; value: string }[]
     nameQuery: string
     selectedConfigProfiles: string[]
     selectedInbounds: string[]
@@ -46,6 +47,7 @@ export interface NodesTableFilters {
     selectedProviders: string[]
     selectedStatuses: NodeStatusFilter[]
     selectedTags: string[]
+    selectedTrafficLimitCategories: string[]
     setNameQuery: (value: string) => void
     setSelectedConfigProfiles: (value: string[]) => void
     setSelectedInbounds: (value: string[]) => void
@@ -54,6 +56,7 @@ export interface NodesTableFilters {
     setSelectedProviders: (value: string[]) => void
     setSelectedStatuses: (value: NodeStatusFilter[]) => void
     setSelectedTags: (value: string[]) => void
+    setSelectedTrafficLimitCategories: (value: string[]) => void
 }
 
 export function getNodesTableColumns(
@@ -223,6 +226,39 @@ export function getNodesTableColumns(
             sortable: true,
             title: t('use-nodes-table-widget.traffic-used'),
             render: ({ trafficUsedBytes }) => prettifyBytesUtil(trafficUsedBytes, false)
+        },
+        {
+            accessor: 'trafficLimitCategory.name',
+            filter: (
+                <MultiSelect
+                    clearable
+                    comboboxProps={{ withinPortal: false }}
+                    data={filters.availableTrafficLimitCategories}
+                    label={t('nodes-datatable.widget.traffic-limit')}
+                    leftSection={<TbSearch size={16} />}
+                    onChange={filters.setSelectedTrafficLimitCategories}
+                    searchable
+                    value={filters.selectedTrafficLimitCategories}
+                />
+            ),
+            filtering: filters.selectedTrafficLimitCategories.length > 0,
+            sortable: true,
+            title: t('nodes-datatable.widget.traffic-limit'),
+            render: ({ trafficLimitCategory }) =>
+                trafficLimitCategory ? (
+                    <Badge
+                        color="cyan"
+                        leftSection={<TbGauge size={12} />}
+                        size="sm"
+                        variant="light"
+                    >
+                        {trafficLimitCategory.name}
+                    </Badge>
+                ) : (
+                    <Text c="dimmed" size="sm">
+                        {t('nodes-datatable.widget.base-limit')}
+                    </Text>
+                )
         },
         {
             accessor: 'configProfile.activeConfigProfileUuid',

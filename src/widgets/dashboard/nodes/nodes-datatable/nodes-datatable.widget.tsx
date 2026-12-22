@@ -11,7 +11,8 @@ import {
     useGetConfigProfiles,
     useGetNodeIntegrations,
     useGetNodePlugins,
-    useGetNodes
+    useGetNodes,
+    useGetTrafficLimitCategories
 } from '@shared/api/hooks'
 import { usePreventTableBackScroll } from '@shared/hooks'
 import { DataTableControls, LoadingScreen, sortRecords } from '@shared/ui'
@@ -31,7 +32,7 @@ interface IProps {
     setSelectedRecords: (records: NodeType[]) => void
 }
 
-const NODES_CACHE_KEY = 'nodes-datatable-nodes-v8'
+const NODES_CACHE_KEY = 'nodes-datatable-nodes-v9'
 const DEFAULT_SORT_STATUS: DataTableSortStatus<NodeType> = {
     columnAccessor: 'viewPosition',
     direction: 'asc'
@@ -52,10 +53,14 @@ export const NodesDataTableWidget = memo((props: IProps) => {
     const [selectedIntegrations, setSelectedIntegrations] = useState<string[]>([])
     const [selectedInbounds, setSelectedInbounds] = useState<string[]>([])
     const [selectedStatuses, setSelectedStatuses] = useState<NodeStatusFilter[]>([])
+    const [selectedTrafficLimitCategories, setSelectedTrafficLimitCategories] = useState<string[]>(
+        []
+    )
 
     const { data: configProfiles } = useGetConfigProfiles({})
     const { data: nodePlugins } = useGetNodePlugins()
     const { data: nodeIntegrations } = useGetNodeIntegrations()
+    const { data: trafficLimitCategories } = useGetTrafficLimitCategories()
 
     useGetNodes({
         rQueryParams: {
@@ -114,6 +119,17 @@ export const NodesDataTableWidget = memo((props: IProps) => {
         [nodeIntegrations]
     )
 
+    const availableTrafficLimitCategories = useMemo(
+        () => [
+            { label: t('nodes-datatable.widget.base-limit'), value: '__base__' },
+            ...(trafficLimitCategories?.trafficLimitCategories ?? []).map((category) => ({
+                label: category.name,
+                value: category.uuid
+            }))
+        ],
+        [trafficLimitCategories, t]
+    )
+
     const filters: NodesTableFilters = {
         availableConfigProfiles,
         availableInbounds,
@@ -121,6 +137,7 @@ export const NodesDataTableWidget = memo((props: IProps) => {
         availablePlugins,
         availableProviders,
         availableTags,
+        availableTrafficLimitCategories,
         nameQuery,
         selectedConfigProfiles,
         selectedInbounds,
@@ -129,6 +146,7 @@ export const NodesDataTableWidget = memo((props: IProps) => {
         selectedProviders,
         selectedStatuses,
         selectedTags,
+        selectedTrafficLimitCategories,
         setNameQuery,
         setSelectedConfigProfiles,
         setSelectedInbounds,
@@ -136,7 +154,8 @@ export const NodesDataTableWidget = memo((props: IProps) => {
         setSelectedPlugins,
         setSelectedProviders,
         setSelectedStatuses,
-        setSelectedTags
+        setSelectedTags,
+        setSelectedTrafficLimitCategories
     }
 
     const tableColumns = getNodesTableColumns(
@@ -226,6 +245,13 @@ export const NodesDataTableWidget = memo((props: IProps) => {
                 if (!selectedStatuses.includes(nodeStatus)) return false
             }
 
+            if (selectedTrafficLimitCategories.length > 0) {
+                const nodeCategoryValue = node.trafficLimitCategoryUuid ?? '__base__'
+                if (!selectedTrafficLimitCategories.includes(nodeCategoryValue)) {
+                    return false
+                }
+            }
+
             return true
         })
 
@@ -240,6 +266,7 @@ export const NodesDataTableWidget = memo((props: IProps) => {
         selectedIntegrations,
         selectedInbounds,
         selectedStatuses,
+        selectedTrafficLimitCategories,
         sortStatus
     ])
 

@@ -1,8 +1,9 @@
-import { Box, Group, Progress, Text } from '@mantine/core'
+import { Badge, Box, Group, Progress, Stack, Text, Tooltip } from '@mantine/core'
 import { RESET_PERIODS } from '@remnawave/backend-contract'
 import { useTranslation } from 'react-i18next'
 
 import { prettifyBytesUtil } from '@shared/utils/bytes'
+import { getEffectiveUserTraffic } from '@shared/utils/traffic-limits'
 
 import { IProps } from '@entities/dashboard/users/ui/table-columns/username/interface'
 
@@ -11,8 +12,9 @@ export function DataUsageColumnEntity(props: IProps) {
 
     const { user } = props
 
-    const usedBytes = user.userTraffic.usedTrafficBytes
-    const limitBytes = user.trafficLimitBytes
+    const effective = getEffectiveUserTraffic(user)
+    const usedBytes = effective.effectiveUsedBytes
+    const limitBytes = effective.effectiveLimitBytes
     const lifetimeBytes = user.userTraffic.lifetimeUsedTrafficBytes
     const isUnlimited = limitBytes === 0
     const percentage = isUnlimited ? 0 : (usedBytes * 100) / limitBytes
@@ -50,14 +52,14 @@ export function DataUsageColumnEntity(props: IProps) {
                     <Text c="dimmed" component="span" fw={550} fz="xs" size="xs">
                         Σ {prettyLifetimeData}
                     </Text>{' '}
-                    {(100 - percentage).toFixed(2)}%
+                    {Math.max(0, 100 - percentage).toFixed(2)}%
                 </Text>
             </Group>
             <Progress
                 color={getProgressColor()}
                 radius="xs"
                 size="md"
-                value={isUnlimited ? 100 : percentage}
+                value={isUnlimited ? 100 : Math.min(100, percentage)}
             />
 
             <Group gap="xs" justify="space-between" mt={2}>
@@ -65,9 +67,51 @@ export function DataUsageColumnEntity(props: IProps) {
                     {prettyUsedData}
                 </Text>
 
-                <Text c="dimmed" fw={550} size="xs">
-                    {maxData}
-                </Text>
+                <Group gap={6} wrap="nowrap">
+                    {user.trafficLimits.length > 0 && (
+                        <Tooltip
+                            label={
+                                <Stack gap={2}>
+                                    {user.trafficLimits.map((limit) => {
+                                        const limitUsed =
+                                            prettifyBytesUtil(limit.usedTrafficBytes) || '0 B'
+                                        const limitMax =
+                                            limit.trafficLimitBytes === 0
+                                                ? '∞'
+                                                : prettifyBytesUtil(limit.trafficLimitBytes) ||
+                                                  '0 B'
+
+                                        return (
+                                            <Text
+                                                c={limit.isLimited ? 'red.4' : undefined}
+                                                key={limit.uuid}
+                                                size="xs"
+                                            >
+                                                {limit.categoryName}: {limitUsed} / {limitMax}
+                                                {limit.isLimited ? ' [LIMITED]' : ''}
+                                            </Text>
+                                        )
+                                    })}
+                                </Stack>
+                            }
+                            multiline
+                            withArrow
+                        >
+                            <Badge
+                                color={effective.hasLimitedCategory ? 'orange' : 'cyan'}
+                                size="xs"
+                                style={{ cursor: 'help' }}
+                                variant="light"
+                            >
+                                {user.trafficLimits.length}x
+                            </Badge>
+                        </Tooltip>
+                    )}
+
+                    <Text c="dimmed" fw={550} size="xs">
+                        {maxData}
+                    </Text>
+                </Group>
             </Group>
         </Box>
     )

@@ -5,10 +5,11 @@ import { ToggleNodeStatusButtonFeature } from '@features/ui/dashboard/nodes/togg
 import { Button, CopyButton, Group, Menu, px, Stack } from '@mantine/core'
 import { UseFormReturnType } from '@mantine/form'
 import {
+    GetNodeCommand,
     GetNodeIntegrationsCommand,
     GetNodePluginsCommand,
     GetNodeSecretKeyCommand,
-    GetNodeCommand,
+    GetTrafficLimitCategoriesCommand,
     UpdateNodeCommand
 } from '@remnawave/backend-contract'
 import { NodeErrorMessageWidget } from '@widgets/dashboard/nodes/node-error-message'
@@ -59,6 +60,7 @@ interface IProps<T extends UpdateNodeCommand.RequestBody> {
     nodePlugins: GetNodePluginsCommand.Response['response']['nodePlugins']
     nodeSystemCard?: ReactNode
     secretKey: GetNodeSecretKeyCommand.Response['response'] | undefined
+    trafficLimitCategories: GetTrafficLimitCategoriesCommand.Response['response']['trafficLimitCategories']
 }
 
 export const BaseNodeForm = <T extends UpdateNodeCommand.RequestBody>(props: IProps<T>) => {
@@ -68,6 +70,7 @@ export const BaseNodeForm = <T extends UpdateNodeCommand.RequestBody>(props: IPr
         nodeIntegrations,
         nodePlugins,
         secretKey,
+        trafficLimitCategories,
         nodeDetailsCard,
         nodeSystemCard,
         handleClose,
@@ -104,6 +107,7 @@ export const BaseNodeForm = <T extends UpdateNodeCommand.RequestBody>(props: IPr
                         nodePlugins={nodePlugins}
                         nodeUuid={node.uuid}
                         secretKey={secretKey}
+                        trafficLimitCategories={trafficLimitCategories}
                     />
 
                     <NodeIpsCard
@@ -154,6 +158,7 @@ export const BaseNodeForm = <T extends UpdateNodeCommand.RequestBody>(props: IPr
                             nodePlugins={nodePlugins}
                             nodeUuid={node.uuid}
                             secretKey={secretKey}
+                            trafficLimitCategories={trafficLimitCategories}
                         />
 
                         <NodeConsumptionCard

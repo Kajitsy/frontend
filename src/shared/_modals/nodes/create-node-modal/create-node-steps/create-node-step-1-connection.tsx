@@ -21,6 +21,7 @@ import { PiArrowRight, PiTagDuotone } from 'react-icons/pi'
 import {
     TbCertificate,
     TbChevronDown,
+    TbGauge,
     TbId,
     TbMapPin,
     TbPackage,
@@ -28,7 +29,7 @@ import {
     TbWorld
 } from 'react-icons/tb'
 
-import { useGetNodePlugins, useGetNodesTags } from '@shared/api/hooks'
+import { useGetNodePlugins, useGetNodesTags, useGetTrafficLimitCategories } from '@shared/api/hooks'
 import { CopyableFieldShared } from '@shared/ui/copyable-field/copyable-field'
 import { COUNTRIES } from '@shared/ui/forms/nodes/base-node-form/constants'
 import { SelectInfraProviderShared } from '@shared/ui/infra-billing/select-infra-provider/select-infra-provider.shared'
@@ -49,6 +50,7 @@ export const CreateNodeStep1Connection = ({ form, onNext, secretKey, port }: IPr
 
     const { data: nodePlugins } = useGetNodePlugins()
     const { data: nodesTags } = useGetNodesTags()
+    const { data: trafficLimitCategories } = useGetTrafficLimitCategories()
 
     const [additionalOpened, setAdditionalOpened] = useState(false)
 
@@ -235,6 +237,33 @@ export const CreateNodeStep1Connection = ({ form, onNext, secretKey, port }: IPr
                                     leftSection={<TbPackage size={16} />}
                                     nothingFoundMessage={t('node-vitals.card.nothing-found')}
                                     placeholder={t('node-vitals.card.select-plugin')}
+                                    searchable
+                                    size="sm"
+                                    styles={{
+                                        label: { fontWeight: 500 }
+                                    }}
+                                />
+
+                                <Select
+                                    key={form.key('trafficLimitCategoryUuid')}
+                                    label={t('node-vitals.card.traffic-limit-category')}
+                                    {...form.getInputProps('trafficLimitCategoryUuid')}
+                                    allowDeselect
+                                    clearable
+                                    data={(
+                                        trafficLimitCategories?.trafficLimitCategories ?? []
+                                    ).map((category) => ({
+                                        label: category.name,
+                                        value: category.uuid
+                                    }))}
+                                    description={t(
+                                        'node-vitals.card.traffic-limit-category-description'
+                                    )}
+                                    leftSection={<TbGauge size={16} />}
+                                    nothingFoundMessage={t('node-vitals.card.nothing-found')}
+                                    placeholder={t(
+                                        'node-vitals.card.traffic-limit-category-placeholder'
+                                    )}
                                     searchable
                                     size="sm"
                                     styles={{
