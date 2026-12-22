@@ -16,7 +16,16 @@ import { GetTrafficLimitCategoriesCommand } from '@remnawave/backend-contract'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PiUsers } from 'react-icons/pi'
-import { TbBolt, TbEdit, TbGauge, TbPlus, TbRefresh, TbServer, TbTrash } from 'react-icons/tb'
+import {
+    TbBolt,
+    TbEdit,
+    TbGauge,
+    TbPlus,
+    TbRefresh,
+    TbServer,
+    TbTag,
+    TbTrash
+} from 'react-icons/tb'
 
 import { showModal } from '@shared/_modals/show-modal'
 import { useDeleteTrafficLimitCategory } from '@shared/api/hooks'
@@ -204,53 +213,101 @@ export const TrafficLimitCategoriesPageComponent = (props: IProps) => {
                                         </Group>
                                     </Group>
 
-                                    <Group gap="xs" wrap="wrap">
-                                        <Tooltip
-                                            label={t('traffic-limit-categories.nodes-tooltip')}
-                                            withArrow
-                                        >
-                                            <Badge
-                                                color={category.nodesCount > 0 ? 'blue' : 'gray'}
-                                                leftSection={<TbServer size={13} />}
-                                                size="md"
-                                                variant="soft"
+                                    <Stack gap="xs">
+                                        <Group gap="xs" wrap="wrap">
+                                            <Tooltip
+                                                label={t('traffic-limit-categories.nodes-tooltip')}
+                                                withArrow
                                             >
-                                                {t('traffic-limit-categories.nodes-count', {
-                                                    count: category.nodesCount
-                                                })}
-                                            </Badge>
-                                        </Tooltip>
+                                                <Badge
+                                                    color={
+                                                        category.nodesCount > 0 ? 'blue' : 'gray'
+                                                    }
+                                                    leftSection={<TbServer size={13} />}
+                                                    size="md"
+                                                    variant="soft"
+                                                >
+                                                    {t('traffic-limit-categories.nodes-count', {
+                                                        count: category.nodesCount
+                                                    })}
+                                                </Badge>
+                                            </Tooltip>
 
-                                        <Tooltip
-                                            label={t('traffic-limit-categories.users-tooltip')}
-                                            withArrow
-                                        >
-                                            <Badge
-                                                color={category.usersCount > 0 ? 'teal' : 'gray'}
-                                                leftSection={<PiUsers size={13} />}
-                                                size="md"
-                                                variant="soft"
+                                            <Tooltip
+                                                label={t('traffic-limit-categories.users-tooltip')}
+                                                withArrow
                                             >
-                                                {t('traffic-limit-categories.users-count', {
-                                                    count: category.usersCount
-                                                })}
-                                            </Badge>
-                                        </Tooltip>
+                                                <Badge
+                                                    color={
+                                                        category.usersCount > 0 ? 'teal' : 'gray'
+                                                    }
+                                                    leftSection={<PiUsers size={13} />}
+                                                    size="md"
+                                                    variant="soft"
+                                                >
+                                                    {t('traffic-limit-categories.users-count', {
+                                                        count: category.usersCount
+                                                    })}
+                                                </Badge>
+                                            </Tooltip>
 
-                                        {category.isAutoAssignEnabled && (
-                                            <Badge
-                                                color="violet"
-                                                leftSection={<TbBolt size={13} />}
-                                                size="md"
-                                                variant="soft"
-                                            >
-                                                {t('traffic-limit-categories.auto-assign-badge', {
-                                                    limit: defaultLimitLabel,
-                                                    strategy: strategyLabel
-                                                })}
-                                            </Badge>
+                                            {category.isAutoAssignEnabled && (
+                                                <Badge
+                                                    color="violet"
+                                                    leftSection={<TbBolt size={13} />}
+                                                    size="md"
+                                                    variant="soft"
+                                                >
+                                                    {t(
+                                                        'traffic-limit-categories.auto-assign-badge',
+                                                        {
+                                                            limit: defaultLimitLabel,
+                                                            strategy: strategyLabel
+                                                        }
+                                                    )}
+                                                </Badge>
+                                            )}
+                                        </Group>
+
+                                        {(category.tagRules ?? []).length > 0 && (
+                                            <Stack gap={4}>
+                                                <Text c="dimmed" fw={500} size="xs">
+                                                    {t(
+                                                        'traffic-limit-categories.tariff-rules-section'
+                                                    )}
+                                                </Text>
+                                                <Group gap={6} wrap="wrap">
+                                                    {(category.tagRules ?? []).map((rule) => {
+                                                        const ruleLimitLabel =
+                                                            rule.trafficLimitBytes === 0
+                                                                ? t(
+                                                                      'traffic-limit-categories.unlimited'
+                                                                  )
+                                                                : (prettifyBytesUtil(
+                                                                      rule.trafficLimitBytes
+                                                                  ) ?? '0')
+                                                        const ruleStrategyLabel =
+                                                            strategyLabels.get(
+                                                                rule.trafficLimitStrategy
+                                                            ) ?? rule.trafficLimitStrategy
+
+                                                        return (
+                                                            <Badge
+                                                                color="grape"
+                                                                key={rule.uuid}
+                                                                leftSection={<TbTag size={12} />}
+                                                                size="sm"
+                                                                tt="none"
+                                                                variant="light"
+                                                            >
+                                                                {`${rule.tag}: ${ruleLimitLabel} · ${ruleStrategyLabel}`}
+                                                            </Badge>
+                                                        )
+                                                    })}
+                                                </Group>
+                                            </Stack>
                                         )}
-                                    </Group>
+                                    </Stack>
                                 </Stack>
                             </Card>
                         )

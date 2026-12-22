@@ -4,7 +4,7 @@ import { useForm, schemaResolver } from '@mantine/form'
 import { CreateUserCommand, USERS_STATUS } from '@remnawave/backend-contract'
 import dayjs from 'dayjs'
 import { motion } from 'motion/react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PiFloppyDiskDuotone } from 'react-icons/pi'
 import { TbUser } from 'react-icons/tb'
@@ -83,7 +83,7 @@ export const CreateUserModal = NiceModal.create(() => {
         isPlaceholderData: isCategoriesPlaceholder
     } = useGetTrafficLimitCategories()
     const isMobile = useIsMobile()
-    const hasCheckedAutoAssignRef = useRef(false)
+    const [selectedTag, setSelectedTag] = useState<null | string>(null)
     const hasAutoPopulatedLimitsRef = useRef(false)
 
     const { mutate: createUser, isPending: isDataSubmitting } = useCreateUser({
@@ -133,30 +133,44 @@ export const CreateUserModal = NiceModal.create(() => {
         }
     })
 
+    form.watch('tag', ({ value }) => {
+        setSelectedTag(value ?? null)
+    })
+
     useEffect(() => {
         if (
-            !hasCheckedAutoAssignRef.current &&
             categoriesData &&
             !isCategoriesPlaceholder &&
             !isCategoriesFetching &&
             !form.isTouched('trafficLimits')
         ) {
-            hasCheckedAutoAssignRef.current = true
+            const resolvedLimits: NonNullable<CreateUserCommand.RequestBody['trafficLimits']> = []
 
-            const autoAssignLimits = categoriesData.trafficLimitCategories
-                .filter((category) => category.isAutoAssignEnabled)
-                .map((category) => ({
-                    categoryUuid: category.uuid,
-                    trafficLimitBytes: category.defaultTrafficLimitBytes,
-                    trafficLimitStrategy: category.defaultTrafficLimitStrategy
-                }))
+            for (const category of categoriesData.trafficLimitCategories) {
+                const matchingRule = selectedTag
+                    ? (category.tagRules ?? []).find((rule) => rule.tag === selectedTag)
+                    : undefined
 
-            if (autoAssignLimits.length > 0) {
-                hasAutoPopulatedLimitsRef.current = true
-                form.setFieldValue('trafficLimits', autoAssignLimits, { forceUpdate: false })
+                if (matchingRule) {
+                    resolvedLimits.push({
+                        categoryUuid: category.uuid,
+                        trafficLimitBytes: matchingRule.trafficLimitBytes,
+                        trafficLimitStrategy: matchingRule.trafficLimitStrategy
+                    })
+                } else if (category.isAutoAssignEnabled) {
+                    resolvedLimits.push({
+                        categoryUuid: category.uuid,
+                        trafficLimitBytes: category.defaultTrafficLimitBytes,
+                        trafficLimitStrategy: category.defaultTrafficLimitStrategy
+                    })
+                }
             }
+
+            hasAutoPopulatedLimitsRef.current = resolvedLimits.length > 0
+            form.setFieldValue('trafficLimits', resolvedLimits, { forceUpdate: false })
+            form.setTouched((prev) => ({ ...prev, trafficLimits: false }))
         }
-    }, [categoriesData, isCategoriesFetching, isCategoriesPlaceholder])
+    }, [categoriesData, isCategoriesFetching, isCategoriesPlaceholder, selectedTag])
 
     const handleSubmit = form.onSubmit(async (values) => {
         const trafficLimits =
