@@ -13,6 +13,7 @@ import { useNiceMantineModal } from '@shared/_modals/use-nice-modal'
 import { queryClient } from '@shared/api'
 import {
     QueryKeys,
+    trafficLimitCategoriesQueryKeys,
     useCreateUser,
     useGetExternalSquads,
     useGetInternalSquads,
@@ -75,13 +76,24 @@ export const CreateUserModal = NiceModal.create(() => {
     const { data: internalSquads, isLoading: isInternalSquadsLoading } = useGetInternalSquads()
     const { data: externalSquads } = useGetExternalSquads()
     const { data: tags, isLoading: isTagsLoading } = useGetUserTags()
-    const { data: categoriesData, isLoading: isCategoriesLoading } = useGetTrafficLimitCategories()
+    const {
+        data: categoriesData,
+        isFetching: isCategoriesFetching,
+        isLoading: isCategoriesLoading,
+        isPlaceholderData: isCategoriesPlaceholder
+    } = useGetTrafficLimitCategories()
     const isMobile = useIsMobile()
+    const hasCheckedAutoAssignRef = useRef(false)
     const hasAutoPopulatedLimitsRef = useRef(false)
 
     const { mutate: createUser, isPending: isDataSubmitting } = useCreateUser({
         mutationFns: {
-            onSuccess: hide
+            onSuccess: () => {
+                queryClient.invalidateQueries({
+                    queryKey: trafficLimitCategoriesQueryKeys._def
+                })
+                hide()
+            }
         }
     })
 
@@ -123,11 +135,13 @@ export const CreateUserModal = NiceModal.create(() => {
 
     useEffect(() => {
         if (
-            !hasAutoPopulatedLimitsRef.current &&
+            !hasCheckedAutoAssignRef.current &&
             categoriesData &&
+            !isCategoriesPlaceholder &&
+            !isCategoriesFetching &&
             !form.isTouched('trafficLimits')
         ) {
-            hasAutoPopulatedLimitsRef.current = true
+            hasCheckedAutoAssignRef.current = true
 
             const autoAssignLimits = categoriesData.trafficLimitCategories
                 .filter((category) => category.isAutoAssignEnabled)
@@ -138,14 +152,17 @@ export const CreateUserModal = NiceModal.create(() => {
                 }))
 
             if (autoAssignLimits.length > 0) {
+                hasAutoPopulatedLimitsRef.current = true
                 form.setFieldValue('trafficLimits', autoAssignLimits, { forceUpdate: false })
             }
         }
-    }, [categoriesData])
+    }, [categoriesData, isCategoriesFetching, isCategoriesPlaceholder])
 
     const handleSubmit = form.onSubmit(async (values) => {
         const trafficLimits =
-            values.trafficLimits?.length || form.isTouched('trafficLimits')
+            values.trafficLimits?.length ||
+            form.isTouched('trafficLimits') ||
+            hasAutoPopulatedLimitsRef.current
                 ? values.trafficLimits
                 : undefined
 

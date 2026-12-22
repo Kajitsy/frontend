@@ -83,6 +83,7 @@ export const UserIdentificationCard = memo((props: IProps) => {
 
     const statusIconColor = statusIconColorMap[user.status] ?? 'gray'
 
+    const trafficLimits = user.trafficLimits ?? []
     const effectiveTraffic = getEffectiveUserTraffic(user)
     const usedBytes = effectiveTraffic.effectiveUsedBytes
     const limitBytes = effectiveTraffic.effectiveLimitBytes
@@ -93,6 +94,12 @@ export const UserIdentificationCard = memo((props: IProps) => {
     const prettyUsedData = prettifyBytesUtil(usedBytes) || '0 B'
     const prettyLifetimeData = prettifyBytesUtil(lifetimeBytes) || '0 B'
     const maxData = isUnlimited ? '∞' : prettifyBytesUtil(limitBytes) || '∞'
+    const showBaseBadge = user.trafficLimitBytes > 0 || user.userTraffic.usedTrafficBytes > 0
+    const baseUsedData = prettifyBytesUtil(user.userTraffic.usedTrafficBytes) || '0 B'
+    const baseMaxData =
+        user.trafficLimitBytes <= 0 ? '∞' : prettifyBytesUtil(user.trafficLimitBytes) || '0 B'
+    const isBaseLimited =
+        user.trafficLimitBytes > 0 && user.userTraffic.usedTrafficBytes >= user.trafficLimitBytes
 
     const getProgressColor = () => {
         if (isUnlimited) return 'teal'
@@ -377,12 +384,22 @@ export const UserIdentificationCard = memo((props: IProps) => {
                         value={isUnlimited ? 100 : Math.min(100, percentage)}
                     />
 
-                    {user.trafficLimits.length > 0 && (
+                    {trafficLimits.length > 0 && (
                         <Group gap={6} mt={8} wrap="wrap">
-                            {user.trafficLimits.map((limit) => {
+                            {showBaseBadge && (
+                                <Badge
+                                    color={isBaseLimited ? 'red' : 'gray'}
+                                    size="xs"
+                                    variant="light"
+                                >
+                                    {t('traffic-limits-card.base-limit-name')}: {baseUsedData} /{' '}
+                                    {baseMaxData}
+                                </Badge>
+                            )}
+                            {trafficLimits.map((limit) => {
                                 const limitUsed = prettifyBytesUtil(limit.usedTrafficBytes) || '0 B'
                                 const limitMax =
-                                    limit.trafficLimitBytes === 0
+                                    limit.trafficLimitBytes <= 0
                                         ? '∞'
                                         : prettifyBytesUtil(limit.trafficLimitBytes) || '0 B'
 

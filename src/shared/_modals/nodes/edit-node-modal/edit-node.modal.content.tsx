@@ -145,7 +145,7 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
         })
     })
 
-    if (!fetchedNode || !secretKey || !nodePlugins || !nodeIntegrations) {
+    if (!fetchedNode || !secretKey || !nodePlugins || !nodeIntegrations || !categoriesData) {
         return (
             <motion.div
                 animate={{ opacity: 1 }}
@@ -169,7 +169,7 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
             nodePlugins={nodePlugins.nodePlugins}
             nodeSystemCard={<NodeSystemCardWidget node={fetchedNode} />}
             secretKey={secretKey}
-            trafficLimitCategories={categoriesData?.trafficLimitCategories ?? []}
+            trafficLimitCategories={categoriesData.trafficLimitCategories}
         />
     )
 }

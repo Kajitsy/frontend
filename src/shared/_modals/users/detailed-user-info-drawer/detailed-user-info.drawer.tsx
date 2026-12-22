@@ -70,6 +70,7 @@ export const DetailedUserInfoDrawer = NiceModal.create((props: IProps) => {
     }, [t])
 
     const effectiveTraffic = useMemo(() => (user ? getEffectiveUserTraffic(user) : null), [user])
+    const trafficLimits = user?.trafficLimits ?? []
 
     const handleResetLimit = (categoryUuid: null | string, name: string) => {
         if (!user) return
@@ -207,9 +208,11 @@ export const DetailedUserInfoDrawer = NiceModal.create((props: IProps) => {
                                     label={t(
                                         'detailed-user-info-drawer.widget.lifetime-used-traffic'
                                     )}
-                                    value={prettifyBytesUtil(
-                                        user.userTraffic.lifetimeUsedTrafficBytes
-                                    )}
+                                    value={
+                                        prettifyBytesUtil(
+                                            user.userTraffic.lifetimeUsedTrafficBytes
+                                        ) || '0 B'
+                                    }
                                 />
                                 <CopyableDataListItem
                                     label={t('detailed-user-info-drawer.widget.traffic-limit')}
@@ -239,7 +242,7 @@ export const DetailedUserInfoDrawer = NiceModal.create((props: IProps) => {
                         </SectionCard.Section>
                     </SectionCard.Root>
 
-                    {user.trafficLimits.length > 0 && (
+                    {trafficLimits.length > 0 && (
                         <SectionCard.Root>
                             <SectionCard.Section>
                                 <Group align="center" justify="space-between" wrap="nowrap">
@@ -267,9 +270,10 @@ export const DetailedUserInfoDrawer = NiceModal.create((props: IProps) => {
                             <SectionCard.Section>
                                 <Stack gap="sm">
                                     {(user.trafficLimitBytes > 0 ||
-                                        user.userTraffic.usedTrafficBytes > 0) &&
+                                        user.userTraffic.usedTrafficBytes > 0 ||
+                                        user.userTraffic.lifetimeUsedTrafficBytes > 0) &&
                                         (() => {
-                                            const isBaseUnlimited = user.trafficLimitBytes === 0
+                                            const isBaseUnlimited = user.trafficLimitBytes <= 0
                                             const isBaseLimited =
                                                 !isBaseUnlimited &&
                                                 user.userTraffic.usedTrafficBytes >=
@@ -322,6 +326,10 @@ export const DetailedUserInfoDrawer = NiceModal.create((props: IProps) => {
                                                             >
                                                                 <ActionIcon
                                                                     color="orange"
+                                                                    disabled={
+                                                                        user.userTraffic
+                                                                            .usedTrafficBytes === 0
+                                                                    }
                                                                     loading={
                                                                         resettingTarget === 'base'
                                                                     }
@@ -423,8 +431,8 @@ export const DetailedUserInfoDrawer = NiceModal.create((props: IProps) => {
                                             )
                                         })()}
 
-                                    {user.trafficLimits.map((limit) => {
-                                        const isUnlimited = limit.trafficLimitBytes === 0
+                                    {trafficLimits.map((limit) => {
+                                        const isUnlimited = limit.trafficLimitBytes <= 0
                                         const pct = isUnlimited
                                             ? 0
                                             : Math.min(
@@ -469,6 +477,10 @@ export const DetailedUserInfoDrawer = NiceModal.create((props: IProps) => {
                                                         >
                                                             <ActionIcon
                                                                 color="orange"
+                                                                disabled={
+                                                                    limit.usedTrafficBytes === 0 &&
+                                                                    !limit.isLimited
+                                                                }
                                                                 loading={
                                                                     resettingTarget ===
                                                                     limit.categoryUuid

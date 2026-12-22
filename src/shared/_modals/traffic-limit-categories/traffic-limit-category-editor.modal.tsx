@@ -48,11 +48,12 @@ interface IFormValues {
     uuid?: string
 }
 
-export const TrafficLimitCategoryEditorModal = NiceModal.create((props: IProps) => {
-    const { category } = props
+interface IFormProps {
+    category?: TTrafficLimitCategory
+    hide: () => void
+}
 
-    const modal = useModal()
-    const { modalProps, hide } = useNiceMantineModal({ modal })
+const TrafficLimitCategoryEditorForm = ({ category, hide }: IFormProps) => {
     const { t } = useTranslation()
 
     const isEditMode = Boolean(category)
@@ -99,7 +100,10 @@ export const TrafficLimitCategoryEditorModal = NiceModal.create((props: IProps) 
 
     const handleSubmit = form.onSubmit((values) => {
         const description = values.description.trim() ? values.description.trim() : null
-        const defaultTrafficLimitBytes = values.defaultTrafficLimitBytes ?? 0
+        const defaultTrafficLimitBytes = Math.max(
+            0,
+            Math.round(values.defaultTrafficLimitBytes ?? 0)
+        )
         const applyToExistingUsers = values.isAutoAssignEnabled
             ? values.applyToExistingUsers
             : false
@@ -133,6 +137,119 @@ export const TrafficLimitCategoryEditorModal = NiceModal.create((props: IProps) 
     })
 
     return (
+        <form onSubmit={handleSubmit}>
+            <Stack gap="md">
+                <TextInput
+                    label={t('common.field.name')}
+                    maxLength={50}
+                    placeholder={t('traffic-limit-categories.name-placeholder')}
+                    required
+                    {...form.getInputProps('name')}
+                />
+
+                <Textarea
+                    autosize
+                    label={t('common.field.description')}
+                    maxLength={255}
+                    maxRows={4}
+                    minRows={2}
+                    placeholder={t('traffic-limit-categories.description-placeholder')}
+                    {...form.getInputProps('description')}
+                />
+
+                <Paper p="sm" radius="md" withBorder>
+                    <Stack gap="md">
+                        <Switch
+                            checked={form.values.isAutoAssignEnabled}
+                            description={t('traffic-limit-categories.auto-assign-description')}
+                            label={t('traffic-limit-categories.auto-assign-label')}
+                            onChange={(event) => {
+                                const checked = event.currentTarget.checked
+                                form.setFieldValue('isAutoAssignEnabled', checked)
+                                if (!checked) {
+                                    form.setFieldValue('applyToExistingUsers', false)
+                                }
+                            }}
+                        />
+
+                        {form.values.isAutoAssignEnabled && (
+                            <Stack gap="md">
+                                <TrafficLimitInput
+                                    description={t(
+                                        'traffic-limit-categories.default-limit-description'
+                                    )}
+                                    error={form.errors.defaultTrafficLimitBytes}
+                                    label={t('traffic-limit-categories.default-limit')}
+                                    leftSection={<TbChartLine size={16} />}
+                                    onChange={(bytes) =>
+                                        form.setFieldValue(
+                                            'defaultTrafficLimitBytes',
+                                            Math.max(0, Math.round(bytes ?? 0))
+                                        )
+                                    }
+                                    value={form.values.defaultTrafficLimitBytes}
+                                />
+
+                                <Select
+                                    allowDeselect={false}
+                                    comboboxProps={{
+                                        transitionProps: { transition: 'fade', duration: 200 }
+                                    }}
+                                    data={resetDataStrategy(t)}
+                                    description={t(
+                                        'traffic-limit-categories.default-reset-strategy-description'
+                                    )}
+                                    error={form.errors.defaultTrafficLimitStrategy}
+                                    label={t('traffic-limit-categories.default-reset-strategy')}
+                                    leftSection={<PiClockDuotone size={16} />}
+                                    onChange={(val) => {
+                                        if (val) {
+                                            form.setFieldValue(
+                                                'defaultTrafficLimitStrategy',
+                                                val as TResetStrategy
+                                            )
+                                        }
+                                    }}
+                                    value={form.values.defaultTrafficLimitStrategy}
+                                />
+
+                                <Checkbox
+                                    description={t(
+                                        'traffic-limit-categories.apply-to-existing-users-description'
+                                    )}
+                                    label={t('traffic-limit-categories.apply-to-existing-users')}
+                                    {...form.getInputProps('applyToExistingUsers', {
+                                        type: 'checkbox'
+                                    })}
+                                />
+                            </Stack>
+                        )}
+                    </Stack>
+                </Paper>
+
+                <Group justify="flex-end" mt="xs">
+                    <Button onClick={hide} variant="subtle">
+                        {t('common.action.cancel')}
+                    </Button>
+                    <Button color="teal" loading={isPending} type="submit" variant="soft">
+                        {isEditMode ? t('common.action.save') : t('common.action.create')}
+                    </Button>
+                </Group>
+            </Stack>
+        </form>
+    )
+}
+
+export const TrafficLimitCategoryEditorModal = NiceModal.create((props: IProps) => {
+    const { category } = props
+
+    const modal = useModal()
+    const { modalProps, hide } = useNiceMantineModal({ modal })
+    const { t } = useTranslation()
+
+    const isEditMode = Boolean(category)
+
+    return (
         <Modal
             {...modalProps}
             centered
@@ -151,108 +268,11 @@ export const TrafficLimitCategoryEditorModal = NiceModal.create((props: IProps) 
             }
             transitionProps={{ transition: 'fade', duration: 200 }}
         >
-            <form onSubmit={handleSubmit}>
-                <Stack gap="md">
-                    <TextInput
-                        label={t('common.field.name')}
-                        maxLength={50}
-                        placeholder={t('traffic-limit-categories.name-placeholder')}
-                        required
-                        {...form.getInputProps('name')}
-                    />
-
-                    <Textarea
-                        autosize
-                        label={t('common.field.description')}
-                        maxLength={255}
-                        maxRows={4}
-                        minRows={2}
-                        placeholder={t('traffic-limit-categories.description-placeholder')}
-                        {...form.getInputProps('description')}
-                    />
-
-                    <Paper p="sm" radius="md" withBorder>
-                        <Stack gap="md">
-                            <Switch
-                                checked={form.values.isAutoAssignEnabled}
-                                description={t('traffic-limit-categories.auto-assign-description')}
-                                label={t('traffic-limit-categories.auto-assign-label')}
-                                onChange={(event) => {
-                                    const checked = event.currentTarget.checked
-                                    form.setFieldValue('isAutoAssignEnabled', checked)
-                                    if (!checked) {
-                                        form.setFieldValue('applyToExistingUsers', false)
-                                    }
-                                }}
-                            />
-
-                            {form.values.isAutoAssignEnabled && (
-                                <Stack gap="md">
-                                    <TrafficLimitInput
-                                        defaultValue={form.values.defaultTrafficLimitBytes}
-                                        description={t(
-                                            'traffic-limit-categories.default-limit-description'
-                                        )}
-                                        error={form.errors.defaultTrafficLimitBytes}
-                                        label={t('traffic-limit-categories.default-limit')}
-                                        leftSection={<TbChartLine size={16} />}
-                                        onChange={(bytes) =>
-                                            form.setFieldValue(
-                                                'defaultTrafficLimitBytes',
-                                                bytes ?? 0
-                                            )
-                                        }
-                                    />
-
-                                    <Select
-                                        allowDeselect={false}
-                                        comboboxProps={{
-                                            transitionProps: { transition: 'fade', duration: 200 }
-                                        }}
-                                        data={resetDataStrategy(t)}
-                                        description={t(
-                                            'traffic-limit-categories.default-reset-strategy-description'
-                                        )}
-                                        error={form.errors.defaultTrafficLimitStrategy}
-                                        label={t('traffic-limit-categories.default-reset-strategy')}
-                                        leftSection={<PiClockDuotone size={16} />}
-                                        onChange={(val) => {
-                                            if (val) {
-                                                form.setFieldValue(
-                                                    'defaultTrafficLimitStrategy',
-                                                    val as TResetStrategy
-                                                )
-                                            }
-                                        }}
-                                        value={form.values.defaultTrafficLimitStrategy}
-                                    />
-
-                                    <Checkbox
-                                        description={t(
-                                            'traffic-limit-categories.apply-to-existing-users-description'
-                                        )}
-                                        label={t(
-                                            'traffic-limit-categories.apply-to-existing-users'
-                                        )}
-                                        {...form.getInputProps('applyToExistingUsers', {
-                                            type: 'checkbox'
-                                        })}
-                                    />
-                                </Stack>
-                            )}
-                        </Stack>
-                    </Paper>
-
-                    <Group justify="flex-end" mt="xs">
-                        <Button onClick={hide} variant="subtle">
-                            {t('common.action.cancel')}
-                        </Button>
-                        <Button color="teal" loading={isPending} type="submit" variant="soft">
-                            {isEditMode ? t('common.action.save') : t('common.action.create')}
-                        </Button>
-                    </Group>
-                </Stack>
-            </form>
+            <TrafficLimitCategoryEditorForm
+                category={category}
+                hide={hide}
+                key={category?.uuid ?? 'create'}
+            />
         </Modal>
     )
 })

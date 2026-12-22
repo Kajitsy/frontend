@@ -20,7 +20,7 @@ import {
     UpdateUserCommand
 } from '@remnawave/backend-contract'
 import { ForwardRefComponent, HTMLMotionProps, Variants } from 'motion/react'
-import { useMemo, useState } from 'react'
+import { ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PiClockCounterClockwiseDuotone, PiClockDuotone } from 'react-icons/pi'
 import { TbChartLine, TbPlus, TbTrash } from 'react-icons/tb'
@@ -212,6 +212,33 @@ export const TrafficLimitsCard = <
             ? t('traffic-limits-card.unlimited')
             : prettifyBytesUtil(combinedTraffic.effectiveLimitBytes) || '0 B'
 
+    const inlineTrafficLimitErrorKeys = useMemo(() => {
+        const keys = new Set<string>()
+        trafficLimits.forEach((_row, index) => {
+            keys.add(`trafficLimits.${index}.categoryUuid`)
+            keys.add(`trafficLimits.${index}.trafficLimitBytes`)
+            keys.add(`trafficLimits.${index}.trafficLimitStrategy`)
+        })
+        return keys
+    }, [trafficLimits])
+
+    const bottomTrafficLimitErrors = useMemo(() => {
+        const errors: { key: string; message: ReactNode }[] = []
+        if (form.errors.trafficLimits) {
+            errors.push({ key: 'trafficLimits', message: form.errors.trafficLimits })
+        }
+        for (const [key, message] of Object.entries(form.errors)) {
+            if (
+                key.startsWith('trafficLimits.') &&
+                !inlineTrafficLimitErrorKeys.has(key) &&
+                message
+            ) {
+                errors.push({ key, message })
+            }
+        }
+        return errors
+    }, [form.errors, inlineTrafficLimitErrorKeys])
+
     return (
         <MotionWrapper variants={cardVariants}>
             <SectionCard.Root>
@@ -326,7 +353,7 @@ export const TrafficLimitsCard = <
 
                         {trafficLimits.length > 0 && (
                             <Stack gap="xs">
-                                {trafficLimits.map((row) => {
+                                {trafficLimits.map((row, index) => {
                                     const existing = existingLimitsByCategory.get(row.categoryUuid)
 
                                     const availableOptions = trafficLimitCategories
@@ -383,6 +410,11 @@ export const TrafficLimitsCard = <
                                                             }
                                                         }}
                                                         data={availableOptions}
+                                                        error={
+                                                            form.errors[
+                                                                `trafficLimits.${index}.categoryUuid`
+                                                            ]
+                                                        }
                                                         flex={1}
                                                         onChange={(nextUuid) => {
                                                             if (
@@ -410,6 +442,10 @@ export const TrafficLimitsCard = <
                                                             >
                                                                 <ActionIcon
                                                                     color="orange"
+                                                                    disabled={
+                                                                        existing.usedTrafficBytes ===
+                                                                            0 && !existing.isLimited
+                                                                    }
                                                                     loading={
                                                                         resettingTarget ===
                                                                         row.categoryUuid
@@ -452,21 +488,29 @@ export const TrafficLimitsCard = <
                                                 </Group>
 
                                                 <TrafficLimitInput
-                                                    defaultValue={row.trafficLimitBytes}
                                                     description={t(
                                                         'traffic-limits-card.traffic-limit-description'
                                                     )}
+                                                    error={
+                                                        form.errors[
+                                                            `trafficLimits.${index}.trafficLimitBytes`
+                                                        ]
+                                                    }
                                                     label={t('traffic-limits-card.traffic-limit')}
                                                     leftSection={<TbChartLine size={14} />}
                                                     onChange={(bytes) =>
                                                         handleUpdateRow(row.categoryUuid, {
-                                                            trafficLimitBytes: bytes ?? 0
+                                                            trafficLimitBytes: Math.max(
+                                                                0,
+                                                                Math.round(bytes ?? 0)
+                                                            )
                                                         })
                                                     }
                                                     size="xs"
                                                     styles={{
                                                         label: { fontWeight: 500 }
                                                     }}
+                                                    value={row.trafficLimitBytes}
                                                 />
 
                                                 <Select
@@ -478,6 +522,11 @@ export const TrafficLimitsCard = <
                                                         }
                                                     }}
                                                     data={strategyOptions}
+                                                    error={
+                                                        form.errors[
+                                                            `trafficLimits.${index}.trafficLimitStrategy`
+                                                        ]
+                                                    }
                                                     label={t(
                                                         'create-user-modal.widget.traffic-reset-strategy'
                                                     )}
@@ -559,10 +608,14 @@ export const TrafficLimitsCard = <
                             </Stack>
                         )}
 
-                        {form.errors.trafficLimits && (
-                            <Text c="red" size="xs">
-                                {form.errors.trafficLimits}
-                            </Text>
+                        {bottomTrafficLimitErrors.length > 0 && (
+                            <Stack gap={4}>
+                                {bottomTrafficLimitErrors.map((err) => (
+                                    <Text c="red" key={err.key} size="xs">
+                                        {err.message}
+                                    </Text>
+                                ))}
+                            </Stack>
                         )}
 
                         <Paper p="xs" radius="md" withBorder>

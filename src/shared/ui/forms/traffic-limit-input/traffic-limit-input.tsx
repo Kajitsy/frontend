@@ -1,5 +1,5 @@
 import { Group, NativeSelect, NumberInput, NumberInputProps } from '@mantine/core'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import {
     bestFitIecUnitUtil,
@@ -33,11 +33,31 @@ export const TrafficLimitInput = ({ defaultValue, onChange, value, ...rest }: IP
     )
 
     const bytesRef = useRef<number | undefined>(initialBytes)
+    const justClearedRef = useRef(false)
+
+    useEffect(() => {
+        if (value === undefined) return
+        const incomingBytes = toBytes(value)
+        if (justClearedRef.current && incomingBytes === 0) {
+            justClearedRef.current = false
+            bytesRef.current = 0
+            return
+        }
+        justClearedRef.current = false
+        if (incomingBytes !== bytesRef.current) {
+            bytesRef.current = incomingBytes
+            const nextUnit = bestFitIecUnitUtil(incomingBytes)
+            setUnit(nextUnit)
+            setDisplay(bytesToUnitUtil(incomingBytes, nextUnit) ?? '')
+        }
+    }, [value])
 
     const handleValueChange = (next: number | string) => {
+        const nextBytes = unitToBytesUtil(next, unit)
+        justClearedRef.current = nextBytes === undefined
         setDisplay(next)
-        bytesRef.current = unitToBytesUtil(next, unit)
-        onChange(bytesRef.current)
+        bytesRef.current = nextBytes
+        onChange(nextBytes)
     }
 
     const handleUnitChange = (next: TIecUnit) => {

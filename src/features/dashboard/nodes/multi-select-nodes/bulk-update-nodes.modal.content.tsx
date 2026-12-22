@@ -19,7 +19,7 @@ import { useForm, schemaResolver } from '@mantine/form'
 import { modals } from '@mantine/modals'
 import { BulkNodesUpdateCommand, GetNodesCommand } from '@remnawave/backend-contract'
 import { motion } from 'motion/react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HiQuestionMarkCircle } from 'react-icons/hi'
 import { PiTagDuotone } from 'react-icons/pi'
@@ -53,6 +53,8 @@ import { useExperimentalFeature } from '@entities/dashboard/view-preferences-sto
 
 type NodeType = GetNodesCommand.Response['response'][number]
 
+const BASE_TRAFFIC_LIMIT_OPTION = '__base__'
+
 interface IProps {
     selectedRecords: NodeType[]
     setSelectedRecords: (records: NodeType[]) => void
@@ -74,6 +76,7 @@ export const BulkUpdateNodesModalContent = (props: IProps) => {
 
     const consumptionMultiplierRef = useRef<NumberInputHandlers>(null)
     const nodeConsumptionMultiplierRef = useRef<NumberInputHandlers>(null)
+    const [selectedCategory, setSelectedCategory] = useState<null | string>(null)
 
     const uuids = selectedRecords.map((node) => node.uuid)
 
@@ -101,10 +104,20 @@ export const BulkUpdateNodesModalContent = (props: IProps) => {
         if (isPending || uuids.length === 0) return
 
         const { fields } = form.getValues()
+        let trafficLimitCategoryUuid: null | string | undefined
+        if (selectedCategory === BASE_TRAFFIC_LIMIT_OPTION) {
+            trafficLimitCategoryUuid = null
+        } else if (selectedCategory !== null) {
+            trafficLimitCategoryUuid = selectedCategory
+        }
+
         await bulkUpdate({
             variables: {
                 uuids,
-                fields
+                fields: {
+                    ...fields,
+                    trafficLimitCategoryUuid
+                }
             }
         })
 
@@ -175,25 +188,31 @@ export const BulkUpdateNodesModalContent = (props: IProps) => {
                         />
 
                         <Select
-                            key={form.key('fields.trafficLimitCategoryUuid')}
-                            label={t('node-vitals.card.traffic-limit-category')}
-                            {...form.getInputProps('fields.trafficLimitCategoryUuid')}
                             allowDeselect
                             clearable
-                            data={(trafficLimitCategories?.trafficLimitCategories ?? []).map(
-                                (category) => ({
-                                    label: category.name,
-                                    value: category.uuid
-                                })
-                            )}
+                            data={[
+                                {
+                                    value: BASE_TRAFFIC_LIMIT_OPTION,
+                                    label: t('nodes-datatable.widget.base-limit')
+                                },
+                                ...(trafficLimitCategories?.trafficLimitCategories ?? []).map(
+                                    (category) => ({
+                                        label: category.name,
+                                        value: category.uuid
+                                    })
+                                )
+                            ]}
                             description={t('node-vitals.card.traffic-limit-category-description')}
+                            label={t('node-vitals.card.traffic-limit-category')}
                             leftSection={<TbGauge size={16} />}
                             nothingFoundMessage={t('node-vitals.card.nothing-found')}
+                            onChange={setSelectedCategory}
                             placeholder={t('node-vitals.card.traffic-limit-category-placeholder')}
                             searchable
                             styles={{
                                 label: { fontWeight: 500 }
                             }}
+                            value={selectedCategory}
                         />
 
                         {isNodeIntegrationsEnabled && (

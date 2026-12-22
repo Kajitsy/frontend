@@ -15,6 +15,7 @@ import { z } from 'zod'
 
 import { queryClient } from '@shared/api'
 import {
+    trafficLimitCategoriesQueryKeys,
     useGetExternalSquads,
     useGetInternalSquads,
     useGetNodes,
@@ -113,6 +114,9 @@ export const ViewUserModalContent = (props: IProps) => {
                     }).queryKey,
                     data
                 )
+                queryClient.invalidateQueries({
+                    queryKey: trafficLimitCategoriesQueryKeys._def
+                })
                 form.resetTouched()
             },
 
@@ -162,7 +166,8 @@ export const ViewUserModalContent = (props: IProps) => {
                     )
 
                 if (hasChanged) {
-                    form.setValues({ trafficLimits: mappedTrafficLimits })
+                    form.setFieldValue('trafficLimits', mappedTrafficLimits, { forceUpdate: false })
+                    form.setTouched((prev) => ({ ...prev, trafficLimits: false }))
                 }
             }
         }

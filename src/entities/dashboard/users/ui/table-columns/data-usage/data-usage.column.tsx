@@ -12,6 +12,7 @@ export function DataUsageColumnEntity(props: IProps) {
 
     const { user } = props
 
+    const trafficLimits = user.trafficLimits ?? []
     const effective = getEffectiveUserTraffic(user)
     const usedBytes = effective.effectiveUsedBytes
     const limitBytes = effective.effectiveLimitBytes
@@ -30,6 +31,12 @@ export function DataUsageColumnEntity(props: IProps) {
     const prettyUsedData = prettifyBytesUtil(usedBytes) || '0 B'
     const prettyLifetimeData = prettifyBytesUtil(lifetimeBytes) || '0 B'
     const maxData = isUnlimited ? '∞' : prettifyBytesUtil(limitBytes) || '∞'
+    const showBaseInTooltip = user.trafficLimitBytes > 0 || user.userTraffic.usedTrafficBytes > 0
+    const baseUsed = prettifyBytesUtil(user.userTraffic.usedTrafficBytes) || '0 B'
+    const baseMax =
+        user.trafficLimitBytes <= 0 ? '∞' : prettifyBytesUtil(user.trafficLimitBytes) || '0 B'
+    const isBaseLimited =
+        user.trafficLimitBytes > 0 && user.userTraffic.usedTrafficBytes >= user.trafficLimitBytes
 
     const getProgressColor = () => {
         if (isUnlimited) return 'teal'
@@ -68,15 +75,24 @@ export function DataUsageColumnEntity(props: IProps) {
                 </Text>
 
                 <Group gap={6} wrap="nowrap">
-                    {user.trafficLimits.length > 0 && (
+                    {trafficLimits.length > 0 && (
                         <Tooltip
                             label={
                                 <Stack gap={2}>
-                                    {user.trafficLimits.map((limit) => {
+                                    {showBaseInTooltip && (
+                                        <Text c={isBaseLimited ? 'red.4' : undefined} size="xs">
+                                            {t('traffic-limits-card.base-limit-name')}: {baseUsed} /{' '}
+                                            {baseMax}
+                                            {isBaseLimited
+                                                ? ` [${t('traffic-limits-card.limited')}]`
+                                                : ''}
+                                        </Text>
+                                    )}
+                                    {trafficLimits.map((limit) => {
                                         const limitUsed =
                                             prettifyBytesUtil(limit.usedTrafficBytes) || '0 B'
                                         const limitMax =
-                                            limit.trafficLimitBytes === 0
+                                            limit.trafficLimitBytes <= 0
                                                 ? '∞'
                                                 : prettifyBytesUtil(limit.trafficLimitBytes) ||
                                                   '0 B'
@@ -88,7 +104,9 @@ export function DataUsageColumnEntity(props: IProps) {
                                                 size="xs"
                                             >
                                                 {limit.categoryName}: {limitUsed} / {limitMax}
-                                                {limit.isLimited ? ' [LIMITED]' : ''}
+                                                {limit.isLimited
+                                                    ? ` [${t('traffic-limits-card.limited')}]`
+                                                    : ''}
                                             </Text>
                                         )
                                     })}
@@ -103,7 +121,7 @@ export function DataUsageColumnEntity(props: IProps) {
                                 style={{ cursor: 'help' }}
                                 variant="light"
                             >
-                                {user.trafficLimits.length}x
+                                {trafficLimits.length}x
                             </Badge>
                         </Tooltip>
                     )}

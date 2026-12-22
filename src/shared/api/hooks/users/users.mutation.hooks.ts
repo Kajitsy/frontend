@@ -205,6 +205,9 @@ export const useResetUserTrafficLimit = createMutationHook({
             const userId = route?.userId ?? data.id
             queryClient.setQueryData(usersQueryKeys.getUserById({ userId }).queryKey, data)
             queryClient.invalidateQueries({ queryKey: usersQueryKeys.getAllUsers._def })
+            queryClient.invalidateQueries({
+                queryKey: usersQueryKeys.getUserAccessibleNodes({ userId }).queryKey
+            })
 
             notifications.show({
                 title: t('common.message.success'),
