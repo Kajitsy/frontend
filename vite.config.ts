@@ -29,6 +29,7 @@ export default defineConfig({
     ],
     optimizeDeps: {
         include: [
+            '@remnawave/backend-contract',
             'html-parse-stringify',
             'monaco-editor/editor',
             'monaco-editor/features/register.all',
